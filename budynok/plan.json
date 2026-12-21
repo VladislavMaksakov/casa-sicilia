@@ -1,0 +1,920 @@
+{
+ "floors": [
+  {
+   "id": "b",
+   "name": "Підвал",
+   "rooms": [
+    {
+     "id": "b_stair",
+     "s": "Сходи",
+     "n": "Сходи й коридор підвалу",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 3,
+     "c": "#d8cbb0",
+     "notes": [
+      "Сходи вниз починаються під маршем головних сходів 1-го поверху",
+      "Кам'яні сходинки, стіни з відкритого каменю",
+      "Світло з датчиком руху, природна вентиляція (приплив + витяжка)",
+      "З коридору — двері в усі три відсіки"
+     ],
+     "p": "Narrow stone staircase descending into a vaulted stone cellar corridor, rough limestone walls, warm motion-sensor wall lights, three heavy wooden arched doors leading to storage rooms. Space 4 m x 3 m, ceiling 2.4 m."
+    },
+    {
+     "id": "b_veg",
+     "s": "Овочі",
+     "n": "Овочева комора",
+     "x": 0,
+     "y": 3,
+     "w": 4,
+     "h": 4,
+     "c": "#cdbf9c",
+     "notes": [
+      "Картопля, цибуля, часник, морква в ящиках з піском",
+      "Дерев'яні скрині з решітчастим дном уздовж стін, піднятими на 15 см над підлогою",
+      "Окремі полиці для яблук, груш і айви — далеко від картоплі (фрукти виділяють етилен, і картопля проростає)",
+      "Сітки на стіні для цибулі й часнику",
+      "Темно, +4…+8 °C, вологість 85–90 %, природна витяжка"
+     ],
+     "p": "Traditional root cellar 4 m x 4 m with whitewashed stone walls and a low vaulted ceiling. Slatted wooden crates raised off the floor filled with potatoes, carrots in sand, onions and garlic braids hanging on the wall, separate wooden shelves with apples, pears and quinces. Dim warm light from one caged bulb, cool and humid atmosphere, terracotta brick floor."
+    },
+    {
+     "id": "b_jar",
+     "s": "Консервація",
+     "n": "Консервація",
+     "x": 0,
+     "y": 7,
+     "w": 4,
+     "h": 4,
+     "c": "#d4c3a0",
+     "notes": [
+      "Полиці від підлоги до стелі глибиною 30 см, по видах і роках, з підписами",
+      "Варення, томатна passata, сушені помідори, оливки, олія в бутлях, мед з власної пасіки",
+      "Робочий стіл для розливу й етикеток, ваги",
+      "Закрита шафа для порожніх банок і кришок",
+      "+10…+15 °C, сухо"
+     ],
+     "p": "Home preserves pantry 4 m x 4 m, floor-to-ceiling rustic oak shelves full of glass jars: jams, tomato passata, sun-dried tomatoes, olives, golden honey jars, olive oil in demijohns, handwritten labels. A small wooden worktable with a scale and labels, warm pendant light, stone walls, terracotta floor."
+    },
+    {
+     "id": "b_wine",
+     "s": "Вино",
+     "n": "Винний погріб",
+     "x": 4,
+     "y": 6,
+     "w": 4,
+     "h": 5,
+     "c": "#b89a78",
+     "notes": [
+      "Стабільна температура +12…+14 °C, вологість ~70 %",
+      "Цегляне склепіння, стелажі-соти на ~400 пляшок",
+      "4–6 дубових бочок: вино з власної винарні дозріває тут",
+      "Окрема полиця для сидру, медовухи, лікерів і граппи",
+      "Дегустаційна бочка-стіл з 2 високими стільцями, мала мийка для келихів"
+     ],
+     "p": "Intimate wine cellar 4 m x 5 m with a terracotta brick barrel-vaulted ceiling, honeycomb brick wine racks with about 400 bottles, a row of oak wine barrels, a shelf with cider, mead and grappa bottles, an oak barrel used as a tasting table with two tall stools and wine glasses, warm dim lighting, stone floor, moody and cozy."
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "name": "1-й поверх",
+   "rooms": [
+    {
+     "id": "garage",
+     "n": "Гараж",
+     "x": 0,
+     "y": 0,
+     "w": 4,
+     "h": 6.5,
+     "c": "#cfc6b4",
+     "notes": [
+      "Основна машина; секційні ворота на південь, до парковки",
+      "Зарядка для електромобіля від сонячної станції",
+      "Стіна з гаками для велосипедів і садового інвентарю, шафа для шин",
+      "Двері в котельню; світло з датчиком руху"
+     ],
+     "p": "Clean single-car garage 4 m x 6.5 m inside a Mediterranean stone farmhouse, white plastered walls, exposed beams, a small city car parked, wall-mounted EV charger, pegboard wall with garden tools and two bicycles hanging, wooden storage cabinets, polished concrete floor, sectional garage door, bright tidy look."
+    },
+    {
+     "id": "tech",
+     "s": "Котельня",
+     "n": "Котельня, сонячна станція, пральня",
+     "x": 0,
+     "y": 6.5,
+     "w": 4,
+     "h": 4.5,
+     "c": "#c9c3b8",
+     "notes": [
+      "Інвертор і батареї 15–20 кВт·год (панелі — на даху сараю й навісу для техніки)",
+      "Тепловий насос + бойлер гарячої води на 300 л",
+      "Насосна станція й фільтри для води з резервуара",
+      "Електрощит",
+      "Пральна й сушильна машини колоною, мийка, сушарка для білизни, що опускається зі стелі",
+      "Полиці для побутової хімії; двері надвір, щоб винести білизну сушитися"
+     ],
+     "p": "Neat technical utility room 4 m x 4.5 m in a Mediterranean farmhouse: wall-mounted solar inverter and a battery storage system, a heat pump unit and a 300-litre white hot water tank, water pump with filters and neatly labelled pipes, electrical panel. On the other side a stacked washer and dryer in a wooden cabinet, a deep ceramic sink, a ceiling-mounted pulley clothes drying rack with linen, shelves with baskets. Terracotta floor, white walls, organised and calm."
+    },
+    {
+     "id": "hall",
+     "n": "Вхідний хол",
+     "x": 4,
+     "y": 0,
+     "w": 4,
+     "h": 3,
+     "c": "#e6dac2",
+     "notes": [
+      "Головний вхід з півдня, від парковки: масивні дубові двері в кам'яній арці",
+      "Лава з відкидним сидінням: всередині ящик для взуття",
+      "Вбудована закрита шафа для верхнього одягу",
+      "Кам'яна підлога, дзеркало в латунній рамі, ключниця",
+      "Арковий прохід до сходів"
+     ],
+     "p": "Entrance hall 4 m x 3 m of a Sicilian stone farmhouse: heavy arched oak front door set in a stone frame, a built-in oak bench with lift-up seat for shoes, a closed built-in coat cupboard, round brass mirror, olive branches in a terracotta vase, natural stone floor, arched opening leading to a staircase."
+    },
+    {
+     "id": "stairs",
+     "n": "Сходи",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 5,
+     "c": "#dccfb3",
+     "stairs": true,
+     "notes": [
+      "П-подібні сходи з майданчиком: сходинки з каменю або дуба, кована балюстрада",
+      "Вікно на майданчику",
+      "Під маршем — двері й сходи в підвал",
+      "Ніша з полицями для кераміки й книжок",
+      "Сходи йдуть до самого даху-тераси"
+     ],
+     "p": "Beautiful U-shaped staircase in a Mediterranean farmhouse, stairwell 4 m x 5 m, solid oak treads on white lime-plastered walls, elegant hand-forged black iron balustrade, an arched window on the landing with sunlight, a built-in niche with ceramics and books, a small arched wooden door under the stairs leading down to the cellar."
+    },
+    {
+     "id": "wc1",
+     "s": "Санвузол",
+     "n": "Санвузол з душем",
+     "x": 4,
+     "y": 8,
+     "w": 4,
+     "h": 3,
+     "c": "#c8d4c4",
+     "notes": [
+      "Душ walk-in, унітаз, раковина-чаша на дерев'яній стільниці",
+      "Двері прямо надвір: після саду чи тварин заходиш і миєшся, не ходячи будинком",
+      "Гачки й лавка для робочого одягу",
+      "Теракотова підлога, зелена плитка в душі"
+     ],
+     "p": "Ground floor bathroom 4 m x 3 m in a Mediterranean farmhouse: walk-in shower with small glossy sage-green zellige tiles and brushed brass shower set, terracotta floor, a ceramic vessel sink on a reclaimed oak countertop, arched mirror, hooks with linen towels and a wooden bench, a half-glazed door leading outside to the garden."
+    },
+    {
+     "id": "dining",
+     "n": "Їдальня",
+     "x": 8,
+     "y": 0,
+     "w": 5,
+     "h": 5.5,
+     "c": "#efdfc0",
+     "notes": [
+      "Стіл на 8–10 осіб, лава + стільці",
+      "Буфет (credenza) для посуду й кераміки",
+      "Одна гарна люстра над столом — класичний акцент з мудборду",
+      "Вікно й скляні двері на південь, у сад",
+      "Відкритий простір разом із кухнею"
+     ],
+     "p": "Dining area 5 m x 5.5 m in an open-plan Mediterranean farmhouse: long rustic oak table for ten with a bench and woven rush chairs, one elegant vintage crystal-and-brass chandelier above, an antique wooden credenza with handmade ceramics, exposed oak beams, terracotta floor, french doors opening to a garden with olive trees, the kitchen visible on the side."
+    },
+    {
+     "id": "kitchen",
+     "n": "Кухня",
+     "x": 8,
+     "y": 5.5,
+     "w": 5,
+     "h": 5.5,
+     "c": "#f2e2c4",
+     "notes": [
+      "Мийка вирізана з цільної кам'яної стільниці без швів, під вікном з видом на море",
+      "Змішувач на один отвір: тонкий, одноважільний, матова латунь",
+      "Біля мийки кам'яний дозатор для мила й кам'яна мисочка для губки; ганчірки зберігаються в шухляді",
+      "L-подібна кухня + острів з дубовою стільницею; 3 барні стільці зі спинками, сидіння оббиті льоном",
+      "Висока колона: духовка на рівні пояса, над нею вбудована мікрохвильовка (не в куті)",
+      "Варильна поверхня з повністю схованою витяжкою за фасадом",
+      "Усі верхні й високі шафи до стелі, верхи в одну лінію, без коробів і щілин (щоб не збирався пил)",
+      "Глибина: нижні шафи й колона ~60 см, верхні 30–35 см; видимий бік колони — оздоблювальна фасадна панель",
+      "Фартух — одна однорідна плита того самого каменю, що й стільниця, без плитки й швів, однією лінією до вікна; відкоси вікна в тому ж камені",
+      "Між шафами й вікном — відкриті дубові полиці до стелі з підсвіткою; у куті поворотний латунний тримач для рушників",
+      "Полиця спецій: однакові скляні баночки з дерев'яними кришками й підписами",
+      "Ніша-«гараж» для чайника, тостера й кавоварки; висувні обробні дошки (м'ясо/овочі); тримач фольги й паперу в шафі; сушарка для посуду в шафі над мийкою; широкі ящики для каструль",
+      "Холодильник і висока шафа-комора — на стіні біля входу з їдальні",
+      "Світлі кремові фасади shaker з латунною фурнітурою, балки з дуба, теракотова підлога"
+     ],
+     "p": "Mediterranean farmhouse kitchen with cream shaker cabinets and brushed brass handles. Floor-to-ceiling cabinet wall with induction hob and fully hidden extractor, a tall column with built-in microwave above a waist-height oven and an integrated fridge behind matching doors; all cabinet tops in one straight line touching the ceiling. Sink carved seamlessly into one honed cream stone countertop under the sea window, one slim single-lever brushed brass faucet, stone soap dispenser and stone sponge dish. Backsplash is one plain slab of the same stone. Open oak floating shelves with under-shelf lighting between the cabinets and the window, brass swing-arm towel rail. Large island with oak top, three wooden ladder-back counter stools with oatmeal linen seats, a bowl of lemons. Rustic oak beams, smooth lime-wash walls, terracotta floor."
+    },
+    {
+     "id": "living",
+     "n": "Вітальня",
+     "x": 13,
+     "y": 4,
+     "w": 5,
+     "h": 7,
+     "c": "#f4e6ca",
+     "notes": [
+      "Великий м'який диван лицем до моря",
+      "Арочні вікна-двері на море (північ) і на схід",
+      "Камін з каменю",
+      "Ліпнина на стелі між балками — класичний акцент",
+      "Телевізор схований за дерев'яними дверцятами",
+      "Полиці з книжками й керамікою"
+     ],
+     "p": "Living room 5 m x 7 m in a Mediterranean farmhouse: tall arched glass doors open to a terrace with a panoramic view of the sea, a large deep linen sofa facing the view, a rustic limestone fireplace, exposed oak beams with a delicate plaster moulding detail on the ceiling, a TV hidden behind oak cabinet doors, books and ceramics on built-in shelves, jute rug, terracotta floor, sheer linen curtains moving in the breeze."
+    },
+    {
+     "id": "pantry",
+     "s": "Комора",
+     "n": "Комора («сухий холодильник»)",
+     "x": 13,
+     "y": 0,
+     "w": 2.5,
+     "h": 4,
+     "c": "#e0cfaa",
+     "notes": [
+      "Окрема кімната поруч із кухнею й їдальнею",
+      "Полиці від підлоги до стелі, висувні кошики",
+      "Місце для другої морозилки, мультиварки, мікрохвильовки, великої техніки",
+      "Запаси круп, олії, вина на щодень"
+     ],
+     "p": "Walk-in pantry 2.5 m x 4 m beside a Mediterranean kitchen: floor-to-ceiling oak shelves with glass jars of pasta, grains and beans, pull-out wicker baskets, a second freezer and small appliances on a counter with sockets, bottles of olive oil and wine, a small window, terracotta floor, warm light, perfectly organised."
+    },
+    {
+     "id": "office",
+     "n": "Кабінет",
+     "x": 15.5,
+     "y": 0,
+     "w": 2.5,
+     "h": 4,
+     "c": "#e6d8bc",
+     "notes": [
+      "Робоче місце для двох: довгий стіл уздовж вікна з видом на гори",
+      "Шафа для документів, ергономічні крісла",
+      "Хороше освітлення, м'які штори й килим для акустики (дзвінки по роботі)"
+     ],
+     "p": "Small home office 2.5 m x 4 m in a Mediterranean farmhouse for two people working remotely: a long oak desk along a window overlooking green hills and olive trees, two comfortable chairs, two laptops and a monitor, closed built-in cabinets for documents, linen curtains, a wool rug, warm desk lamps, plants."
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "name": "2-й поверх",
+   "rooms": [
+    {
+     "id": "linen",
+     "s": "Білизна",
+     "n": "Комора для білизни",
+     "x": 0,
+     "y": 0,
+     "w": 4,
+     "h": 2.5,
+     "c": "#ddd2bc",
+     "notes": [
+      "Постільна білизна, рушники, запасні ковдри й подушки",
+      "Пилосос, прасувальна дошка, засоби для прибирання",
+      "Полиці + закриті шафи"
+     ],
+     "p": "Linen room 4 m x 2.5 m: built-in white cabinets and open shelves with neatly folded linen sheets and towels, a cordless vacuum on a charging station, an ironing board in a pull-out drawer, wicker baskets, terracotta floor, small window."
+    },
+    {
+     "id": "bath2",
+     "s": "Ванна",
+     "n": "Ванна (діти й гості)",
+     "x": 0,
+     "y": 2.5,
+     "w": 4,
+     "h": 2.5,
+     "c": "#c8d4c4",
+     "notes": [
+      "Ванна з душем, дві раковини",
+      "Світло-зелена плитка, латунь",
+      "Багато гачків для рушників, місце для дитячих речей"
+     ],
+     "p": "Family bathroom 4 m x 2.5 m in a Mediterranean farmhouse: a bathtub with shower, a double oak vanity with two ceramic basins, light sage-green small zellige tiles, brushed brass taps, two arched mirrors, hooks with striped linen towels, terracotta floor, a small window with sunlight."
+    },
+    {
+     "id": "guest",
+     "s": "Гостьова",
+     "n": "Гостьова спальня",
+     "x": 0,
+     "y": 5,
+     "w": 4,
+     "h": 6,
+     "c": "#efe0c6",
+     "notes": [
+      "Двоспальне ліжко, повернуте до вікна з видом на море",
+      "Місце для дитячого ліжечка",
+      "Вбудована шафа, крісло, дві тумби"
+     ],
+     "p": "Guest bedroom 4 m x 6 m in a Mediterranean farmhouse: a double bed with white linen bedding facing a window with a sea view, a wooden baby cot beside it, a built-in wardrobe with cane doors, a reading armchair, oak bedside tables with ceramic lamps, exposed beams, terracotta floor."
+    },
+    {
+     "id": "hall2",
+     "s": "Хол",
+     "n": "Хол 2-го поверху",
+     "x": 4,
+     "y": 0,
+     "w": 4,
+     "h": 3,
+     "c": "#e6dac2",
+     "notes": [
+      "Куточок для читання: крісло біля вікна на гори",
+      "Вихід до всіх кімнат"
+     ],
+     "p": "Upstairs landing hall 4 m x 3 m with an arched window overlooking mountains, a cosy reading armchair with a linen throw, a small side table with books, white lime walls, oak beams, terracotta floor."
+    },
+    {
+     "id": "stairs2",
+     "n": "Сходи",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 5,
+     "c": "#dccfb3",
+     "stairs": true,
+     "notes": [
+      "Продовження сходів на дах-терасу"
+     ],
+     "p": "Upper flight of a U-shaped oak and iron staircase continuing to a roof terrace, sunlight from above, white lime walls."
+    },
+    {
+     "id": "library",
+     "s": "Бібліотека",
+     "n": "Бібліотека з балконом",
+     "x": 4,
+     "y": 8,
+     "w": 4,
+     "h": 3,
+     "c": "#eadbbd",
+     "notes": [
+      "Книжкові полиці вздовж стін, крісло",
+      "Двері на балкон із видом на море"
+     ],
+     "p": "Small library nook 4 m x 3 m with built-in oak bookshelves, a leather armchair, glass doors opening onto a small balcony with a wrought iron railing and a view of the blue sea, white walls, terracotta floor."
+    },
+    {
+     "id": "corr",
+     "n": "Коридор",
+     "x": 8,
+     "y": 5,
+     "w": 10,
+     "h": 1.2,
+     "c": "#e3d6bd",
+     "notes": [
+      "Веде до дитячих і до спальні господарів",
+      "Ніші з підсвіткою для кераміки"
+     ],
+     "p": "Bright corridor 10 m long and 1.2 m wide with white lime-plastered walls, small lit niches displaying ceramics, terracotta floor, wooden doors on both sides."
+    },
+    {
+     "id": "kid1",
+     "n": "Дитяча 1",
+     "x": 8,
+     "y": 0,
+     "w": 5,
+     "h": 5,
+     "c": "#efe4cc",
+     "notes": [
+      "Ліжко, вбудована шафа, стіл для занять",
+      "Ігрова зона з килимом",
+      "Вікно на гори й сад, м'які теплі кольори"
+     ],
+     "p": "Child bedroom 5 m x 5 m in a Mediterranean farmhouse: a wooden bed with soft linen bedding in warm sand tones, built-in wardrobe, a small desk under a window overlooking an orchard and hills, a play corner with a round rug and a teepee, wooden toys, exposed beams, terracotta floor, calm and natural."
+    },
+    {
+     "id": "kid2",
+     "n": "Дитяча 2",
+     "x": 13,
+     "y": 0,
+     "w": 5,
+     "h": 5,
+     "c": "#e8ead2",
+     "notes": [
+      "Те саме, що в першій дитячій, але в зеленувато-блакитних тонах",
+      "Вікно на гори й сад"
+     ],
+     "p": "Child bedroom 5 m x 5 m in a Mediterranean farmhouse: wooden bed with sage green and soft blue linen bedding, built-in wardrobe, a small desk under a window overlooking olive trees and hills, bookshelf, play area with a woven rug, exposed beams, terracotta floor, calm and natural."
+    },
+    {
+     "id": "master",
+     "s": "Спальня",
+     "n": "Спальня господарів",
+     "x": 8,
+     "y": 6.2,
+     "w": 5.5,
+     "h": 4.8,
+     "c": "#f4e6ca",
+     "notes": [
+      "Широке ліжко лицем до моря, вихід на балкон",
+      "Лляні штори, балки, тумби з лампами",
+      "Двері в обидві гардеробні"
+     ],
+     "p": "Master bedroom 5.5 m x 4.8 m in a Mediterranean farmhouse: a king-size bed with white and sand linen bedding facing tall glass doors that open to a balcony with a panoramic sea view, oak bedside tables with ceramic lamps, exposed oak beams, lime-washed walls, terracotta floor, sheer linen curtains, two arched doorways leading to walk-in closets."
+    },
+    {
+     "id": "wardY",
+     "s": "Гардер. Яни",
+     "n": "Гардеробна Яни",
+     "x": 13.5,
+     "y": 6.2,
+     "w": 2,
+     "h": 2.4,
+     "c": "#eedac0",
+     "notes": [
+      "Штанги для довгого й короткого одягу, полиці, ящики для білизни й прикрас",
+      "Дзеркало в повний зріст, підсвітка в шафах"
+     ],
+     "p": "Small walk-in closet 2 m x 2.4 m for a woman: oak open shelving and hanging rails with dresses, drawers for jewellery with velvet trays, full-length arched mirror, warm LED strip lighting inside the shelves, brass details, terracotta floor."
+    },
+    {
+     "id": "wardM",
+     "s": "Твій гард.",
+     "n": "Твоя гардеробна",
+     "x": 13.5,
+     "y": 8.6,
+     "w": 2,
+     "h": 2.4,
+     "c": "#e5d4b6",
+     "notes": [
+      "Штанги, полиці для одягу й взуття, ящики",
+      "Підсвітка в шафах, невелике вікно"
+     ],
+     "p": "Small walk-in closet 2 m x 2.4 m for a man: dark oak open shelving, hanging rail with shirts and jackets, shoe shelves, drawers, warm LED strip lighting, a small window, terracotta floor, minimal and tidy."
+    },
+    {
+     "id": "mbath",
+     "s": "Ванна",
+     "n": "Ванна господарів",
+     "x": 15.5,
+     "y": 6.2,
+     "w": 2.5,
+     "h": 4.8,
+     "c": "#bfd0bc",
+     "notes": [
+      "Окремостояча ванна під вікном на море",
+      "Дрібна зелена плитка (не надто темна), латунні змішувачі й ручки",
+      "Дерев'яна тумба з чашею, аркове дзеркало, душ"
+     ],
+     "p": "Master bathroom 2.5 m x 4.8 m: a freestanding white bathtub under a window with a sea view, walls in small glossy medium sage-green zellige tiles, brushed brass taps and handles everywhere, a fluted oak vanity with a round ceramic vessel basin, a tall arched mirror with brass frame, walk-in shower, terracotta floor, warm sunlight."
+    }
+   ]
+  },
+  {
+   "id": "r",
+   "name": "Дах-тераса",
+   "rooms": [
+    {
+     "id": "rstore",
+     "s": "Комора, душ",
+     "n": "Комора тераси + душ",
+     "x": 4,
+     "y": 0,
+     "w": 4,
+     "h": 3,
+     "c": "#e0d2b6",
+     "notes": [
+      "Подушки для лежаків, рушники, обладнання басейну (насос, фільтр)",
+      "Зовнішній душ на стіні ззовні"
+     ],
+     "p": "Small whitewashed rooftop storage room with an outdoor shower on its exterior wall: brass shower head, stone floor, towels on hooks, sea in the background."
+    },
+    {
+     "id": "rstair",
+     "s": "Вихід",
+     "n": "Вихід на дах",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 5,
+     "c": "#dccfb3",
+     "stairs": true,
+     "notes": [
+      "Сходова будка з дверима на терасу"
+     ],
+     "p": "Whitewashed rooftop stair exit with an arched wooden door opening onto a sunny terrace with sea view."
+    },
+    {
+     "id": "bbq",
+     "s": "Мангал",
+     "n": "Мангальна зона",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 3.5,
+     "h": 3,
+     "c": "#d9b48a",
+     "notes": [
+      "Мангал і піч з каменю/цегли, місце під коптильню",
+      "Робоча стільниця з мийкою й старовинним латунним краном",
+      "Поруч — стіл під тентом"
+     ],
+     "p": "Rooftop outdoor grill corner on a Mediterranean terrace: a built-in stone and brick barbecue with a chimney, a small smoker, a stone counter with an old-looking brass tap and stone sink, terracotta pots with herbs, sea and blue sky behind."
+    },
+    {
+     "id": "rdine",
+     "s": "Стіл на 6",
+     "n": "Стіл на 6 під тентом",
+     "x": 0.5,
+     "y": 4.5,
+     "w": 3.5,
+     "h": 6,
+     "c": "#e8d8b8",
+     "notes": [
+      "Стіл на 4–6 осіб",
+      "Над ним тканинний тент-вітрило"
+     ],
+     "p": "Rooftop dining area: a rustic wooden table for six with woven chairs under a white fabric shade sail, candles, olive branches, panoramic sea view at sunset."
+    },
+    {
+     "id": "lounge",
+     "n": "Лежаки",
+     "x": 9.5,
+     "y": 3.5,
+     "w": 8,
+     "h": 3,
+     "c": "#eadfc6",
+     "notes": [
+      "4 лежаки з подушками",
+      "Частина тінь від тенту"
+     ],
+     "p": "Four teak sun loungers with white cushions on a terracotta roof terrace beside a pool, a white fabric shade sail above, sea view."
+    },
+    {
+     "id": "pool",
+     "n": "Басейн",
+     "x": 10,
+     "y": 7,
+     "w": 7,
+     "h": 3,
+     "c": "#7fcde0",
+     "pool": true,
+     "notes": [
+      "Басейн 7 × 3 × 1,3 м з переливним краєм у бік моря, підсвітка",
+      "Важливо: ~27 т води, тож плиту даху треба посилити ще на етапі проєкту (залізобетон + гідроізоляція)"
+     ],
+     "p": "Infinity plunge pool 7 m x 3 m on the roof terrace of a Mediterranean farmhouse, edge overflowing toward the sea, turquoise water, terracotta deck, white walls, potted olive trees, a white fabric shade sail, endless blue sea and sky, seagulls."
+    }
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "f": "f1",
+   "x": 2,
+   "y": 0,
+   "len": 3,
+   "o": "h",
+   "t": "garage"
+  },
+  {
+   "f": "f1",
+   "x": 4,
+   "y": 1.5,
+   "len": 0.9,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 4,
+   "y": 7.2,
+   "len": 0.9,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 0,
+   "y": 9,
+   "len": 0.9,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 6,
+   "y": 0,
+   "len": 1.2,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 6,
+   "y": 3,
+   "len": 3,
+   "o": "h",
+   "t": "arch"
+  },
+  {
+   "f": "f1",
+   "x": 8,
+   "y": 1.5,
+   "len": 1.4,
+   "o": "v",
+   "t": "arch"
+  },
+  {
+   "f": "f1",
+   "x": 6,
+   "y": 8,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 6.5,
+   "y": 11,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 10.5,
+   "y": 5.5,
+   "len": 4.4,
+   "o": "h",
+   "t": "opening"
+  },
+  {
+   "f": "f1",
+   "x": 13,
+   "y": 1.5,
+   "len": 0.9,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 16.7,
+   "y": 4,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f1",
+   "x": 13,
+   "y": 7.7,
+   "len": 3,
+   "o": "v",
+   "t": "arch"
+  },
+  {
+   "f": "f1",
+   "x": 10.5,
+   "y": 11,
+   "len": 3.4,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f1",
+   "x": 15.5,
+   "y": 11,
+   "len": 3,
+   "o": "h",
+   "t": "glass"
+  },
+  {
+   "f": "f1",
+   "x": 18,
+   "y": 7.5,
+   "len": 2,
+   "o": "v",
+   "t": "window"
+  },
+  {
+   "f": "f1",
+   "x": 10.5,
+   "y": 0,
+   "len": 2.4,
+   "o": "h",
+   "t": "glass"
+  },
+  {
+   "f": "f1",
+   "x": 16.7,
+   "y": 0,
+   "len": 1.4,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f1",
+   "x": 2,
+   "y": 11,
+   "len": 1.2,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 6,
+   "y": 3,
+   "len": 3,
+   "o": "h",
+   "t": "arch"
+  },
+  {
+   "f": "f2",
+   "x": 6,
+   "y": 8,
+   "len": 3,
+   "o": "h",
+   "t": "opening"
+  },
+  {
+   "f": "f2",
+   "x": 6,
+   "y": 11,
+   "len": 1.8,
+   "o": "h",
+   "t": "glass"
+  },
+  {
+   "f": "f2",
+   "x": 8,
+   "y": 5.6,
+   "len": 1.2,
+   "o": "v",
+   "t": "opening"
+  },
+  {
+   "f": "f2",
+   "x": 10,
+   "y": 5,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 15,
+   "y": 5,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 9.6,
+   "y": 6.2,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 13.5,
+   "y": 7.4,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 13.5,
+   "y": 9.8,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 15.5,
+   "y": 9.8,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 10.8,
+   "y": 11,
+   "len": 2.6,
+   "o": "h",
+   "t": "glass"
+  },
+  {
+   "f": "f2",
+   "x": 16.75,
+   "y": 11,
+   "len": 1.4,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 14.5,
+   "y": 11,
+   "len": 1,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 10.5,
+   "y": 0,
+   "len": 2,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 15.5,
+   "y": 0,
+   "len": 2,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 4,
+   "y": 6.5,
+   "len": 0.9,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 2,
+   "y": 11,
+   "len": 2,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "f2",
+   "x": 4,
+   "y": 4,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 4,
+   "y": 1.2,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "f2",
+   "x": 6,
+   "y": 0,
+   "len": 1,
+   "o": "h",
+   "t": "window"
+  },
+  {
+   "f": "b",
+   "x": 4,
+   "y": 4.5,
+   "len": 0.8,
+   "o": "v",
+   "t": "door"
+  },
+  {
+   "f": "b",
+   "x": 6,
+   "y": 6,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "b",
+   "x": 2,
+   "y": 7,
+   "len": 0.8,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "r",
+   "x": 6,
+   "y": 8,
+   "len": 0.9,
+   "o": "h",
+   "t": "door"
+  },
+  {
+   "f": "r",
+   "x": 6,
+   "y": 3,
+   "len": 0.8,
+   "o": "h",
+   "t": "door"
+  }
+ ]
+}
