@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>План ферми</title>
+<meta name="claude:search" content="Інтерактивний редактор плану сільської ділянки 150 на 100 метрів: дерева, виноградник, пасовище, сарай, курятник, пасіка, будинок з басейном. Елементи можна перетягувати, підписувати, змінювати розмір, додавати й видаляти, з підсумком площ і кількості дерев. Схоже на ландшафтний планувальник саду.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#1d1b16);--ink:light-dark(#2a261d,#efe8d6);--mut:light-dark(#6d6453,#b3a98f);--card:light-dark(#fffdf7,#2a2720);--line:light-dark(#d9cfb8,#433d31);--acc:#c8601e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>try{if(!localStorage.getItem('farmplan-v2')){localStorage.setItem('farmplan-v2',JSON.stringify([{"k": "zone", "label": "Дорога", "x": 79, "y": 0, "w": 4, "h": 63, "color": "#cdb88c", "id": 1}, {"k": "zone", "label": "Пасовище: альпаки + вівці", "x": 1, "y": 1, "w": 59, "h": 63, "color": "#cfd99a", "id": 2}, {"k": "zone", "label": "Виноградник", "x": 86.5, "y": 2, "w": 62, "h": 15, "color": "#c3cf8e", "rows": true, "id": 3}, {"k": "zone", "label": "Вигул для курей", "x": 61.5, "y": 26, "w": 13, "h": 19, "color": "#eadcb6", "id": 4}, {"k": "zone", "label": "Двір (брущатка)", "x": 69, "y": 63, "w": 48, "h": 35, "color": "#efe4c8", "id": 6}, {"k": "bld", "label": "Сарай: винарня + стійло", "x": 62, "y": 4, "w": 12, "h": 10, "color": "#c89a5c", "id": 8}, {"k": "bld", "label": "Будинок (дах-тераса з басейном)", "x": 90.8, "y": 66.3, "w": 18, "h": 11, "color": "#e3b062", "id": 9}, {"k": "tree", "type": "Олива", "x": 6.4, "y": 10.3, "r": 3, "label": "Олива", "id": 11}, {"k": "tree", "type": "Олива", "x": 19, "y": 9.5, "r": 3, "label": "Олива", "id": 12}, {"k": "tree", "type": "Олива", "x": 44, "y": 10.3, "r": 3, "label": "Олива", "id": 13}, {"k": "tree", "type": "Олива", "x": 55.2, "y": 10.4, "r": 3, "label": "Олива", "id": 14}, {"k": "tree", "type": "Олива", "x": 13.4, "y": 20.3, "r": 3, "label": "Олива", "id": 15}, {"k": "tree", "type": "Олива", "x": 24.7, "y": 21.2, "r": 3, "label": "Олива", "id": 16}, {"k": "tree", "type": "Олива", "x": 36.5, "y": 20.5, "r": 3, "label": "Олива", "id": 17}, {"k": "tree", "type": "Олива", "x": 49.3, "y": 21.5, "r": 3, "label": "Олива", "id": 18}, {"k": "tree", "type": "Олива", "x": 7.2, "y": 30.2, "r": 3, "label": "Олива", "id": 19}, {"k": "tree", "type": "Олива", "x": 18.8, "y": 31.6, "r": 3, "label": "Олива", "id": 20}, {"k": "tree", "type": "Олива", "x": 43.4, "y": 31.2, "r": 3, "label": "Олива", "id": 21}, {"k": "tree", "type": "Олива", "x": 55.1, "y": 30.5, "r": 3, "label": "Олива", "id": 22}, {"k": "tree", "type": "Олива", "x": 13, "y": 42, "r": 3, "label": "Олива", "id": 23}, {"k": "tree", "type": "Олива", "x": 24.3, "y": 40.7, "r": 3, "label": "Олива", "id": 24}, {"k": "tree", "type": "Олива", "x": 37.4, "y": 41.9, "r": 3, "label": "Олива", "id": 25}, {"k": "tree", "type": "Олива", "x": 48.1, "y": 41.1, "r": 3, "label": "Олива", "id": 26}, {"k": "tree", "type": "Олива", "x": 8.3, "y": 51.8, "r": 3, "label": "Олива", "id": 27}, {"k": "tree", "type": "Олива", "x": 18.5, "y": 51.9, "r": 3, "label": "Олива", "id": 28}, {"k": "tree", "type": "Олива", "x": 44.2, "y": 51.3, "r": 3, "label": "Олива", "id": 29}, {"k": "tree", "type": "Олива", "x": 56, "y": 50.7, "r": 3, "label": "Олива", "id": 30}, {"k": "tree", "type": "Лимон", "x": 61.5, "y": 84.5, "r": 2, "label": "Лимон", "id": 31}, {"k": "tree", "type": "Апельсин", "x": 54, "y": 84.5, "r": 2.2, "label": "Апельсин", "id": 32}, {"k": "tree", "type": "Апельсин", "x": 50.25, "y": 76, "r": 2.2, "label": "Апельсин", "id": 33}, {"k": "tree", "type": "Груша", "x": 16.5, "y": 84.5, "r": 2.5, "label": "Груша", "id": 34}, {"k": "tree", "type": "Груша", "x": 20.25, "y": 76, "r": 2.5, "label": "Груша", "id": 35}, {"k": "tree", "type": "Яблуня", "x": 9, "y": 84.5, "r": 2.5, "label": "Яблуня", "id": 36}, {"k": "tree", "type": "Яблуня", "x": 12.75, "y": 76, "r": 2.5, "label": "Яблуня", "id": 37}, {"k": "tree", "type": "Слива", "x": 20.25, "y": 93, "r": 2.2, "label": "Слива", "id": 38}, {"k": "tree", "type": "Вишня", "x": 31.5, "y": 84.5, "r": 2.5, "label": "Вишня", "id": 39}, {"k": "tree", "type": "Черешня", "x": 24, "y": 84.5, "r": 2.8, "label": "Черешня", "id": 40}, {"k": "tree", "type": "Абрикос", "x": 39, "y": 84.5, "r": 2.5, "label": "Абрикос", "id": 41}, {"k": "tree", "type": "Персик", "x": 27.75, "y": 93, "r": 2.2, "label": "Персик", "id": 42}, {"k": "tree", "type": "Лимон", "x": 57.75, "y": 76, "r": 2, "label": "Лимон", "id": 43}, {"k": "tree", "type": "Гранат", "x": 42.75, "y": 93, "r": 1.8, "label": "Гранат", "id": 44}, {"k": "tree", "type": "Гранат", "x": 35.25, "y": 93, "r": 1.8, "label": "Гранат", "id": 45}, {"k": "tree", "type": "Вишня", "x": 35.25, "y": 76, "r": 2.5, "label": "Вишня", "id": 46}, {"k": "tree", "type": "Персик", "x": 46.5, "y": 84.5, "r": 2.2, "label": "Персик", "id": 47}, {"k": "tree", "type": "Абрикос", "x": 42.75, "y": 76, "r": 2.5, "label": "Абрикос", "id": 48}, {"k": "tree", "type": "Черешня", "x": 27.75, "y": 76, "r": 2.8, "label": "Черешня", "id": 49}, {"k": "tree", "type": "Слива", "x": 12.75, "y": 93, "r": 2.2, "label": "Слива", "id": 50}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 52}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 53}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 54}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 55}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 56}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 57}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 58}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 59}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 60}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 61}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 62}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 63}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 64}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 65}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 66}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 67}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 68}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 69}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 70}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 71}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 72}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 73}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 74}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 75}, {"k": "hive", "label": "Вулик 1", "x": 12.75, "y": 80.3, "id": 76}, {"k": "hive", "label": "Вулик 2", "x": 20.25, "y": 80.3, "id": 77}, {"k": "hive", "label": "Вулик 3", "x": 27.75, "y": 80.3, "id": 78}, {"k": "hive", "label": "Вулик 4", "x": 35.25, "y": 80.3, "id": 79}, {"k": "hive", "label": "Вулик 5", "x": 42.75, "y": 80.3, "id": 80}, {"k": "hive", "label": "Вулик 6", "x": 50.25, "y": 80.3, "id": 81}, {"k": "hive", "label": "Вулик 7", "x": 57.75, "y": 80.3, "id": 82}, {"k": "hive", "label": "Вулик 8", "x": 9, "y": 88.8, "id": 83}, {"k": "hive", "label": "Вулик 9", "x": 16.5, "y": 88.8, "id": 84}, {"k": "hive", "label": "Вулик 10", "x": 24, "y": 88.8, "id": 85}, {"k": "bush", "type": "Малина", "x": 8, "y": 68.5, "r": 0.7, "label": "Малина", "id": 86}, {"k": "bush", "type": "Малина", "x": 11, "y": 68.5, "r": 0.7, "label": "Малина", "id": 87}, {"k": "bush", "type": "Малина", "x": 14, "y": 68.5, "r": 0.7, "label": "Малина", "id": 88}, {"k": "bush", "type": "Малина", "x": 17, "y": 68.5, "r": 0.7, "label": "Малина", "id": 89}, {"k": "bush", "type": "Малина", "x": 20, "y": 68.5, "r": 0.7, "label": "Малина", "id": 90}, {"k": "bush", "type": "Малина", "x": 23, "y": 68.5, "r": 0.7, "label": "Малина", "id": 91}, {"k": "bush", "type": "Лохина", "x": 26, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 92}, {"k": "bush", "type": "Лохина", "x": 29, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 93}, {"k": "bush", "type": "Лохина", "x": 32, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 94}, {"k": "bush", "type": "Лохина", "x": 35, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 95}, {"k": "bush", "type": "Лохина", "x": 38, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 96}, {"k": "bush", "type": "Лохина", "x": 41, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 97}, {"k": "bush", "type": "Ожина", "x": 44, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 98}, {"k": "bush", "type": "Ожина", "x": 47, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 99}, {"k": "bush", "type": "Ожина", "x": 50, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 100}, {"k": "bush", "type": "Ожина", "x": 53, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 101}, {"k": "zone", "label": "Лавандова полянка", "x": 118.5, "y": 63, "w": 30, "h": 34, "color": "#b9a3d9", "lav": true, "id": 102}, {"k": "fence", "label": "Огорожа пасовища", "style": "Дерев'яний паркан", "pts": [[1, 1], [60, 1], [60, 64], [1, 64], [1, 1]], "id": 103}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 1], [30.5, 30.5]], "id": 104}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 34.5], [30.5, 64]], "id": 105}, {"k": "gate", "label": "Хвіртка", "x": 30.5, "y": 32.5, "rot": 90, "w": 3, "id": 106}, {"k": "gate", "label": "Хвіртка", "x": 60, "y": 22, "rot": 90, "w": 3, "id": 107}, {"k": "hive", "label": "Вулик 11", "x": 31.5, "y": 88.8, "id": 108}, {"k": "hive", "label": "Вулик 12", "x": 39, "y": 88.8, "id": 109}, {"k": "hive", "label": "Вулик 13", "x": 46.5, "y": 88.8, "id": 110}, {"k": "hive", "label": "Вулик 14", "x": 54, "y": 88.8, "id": 111}, {"k": "hive", "label": "Вулик 15", "x": 61.5, "y": 88.8, "id": 112}, {"k": "bush", "type": "Ожина", "x": 56, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 113}, {"k": "bush", "type": "Ожина", "x": 59, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 114}, {"k": "tree", "type": "Хурма", "x": 57.75, "y": 93, "r": 2.5, "label": "Хурма", "id": 115}, {"k": "tree", "type": "Хурма", "x": 50.25, "y": 93, "r": 2.5, "label": "Хурма", "id": 116}, {"k": "zone", "label": "Парковка + причіп", "x": 86, "y": 21, "w": 14, "h": 13, "color": "#d4c9b2", "id": 117}, {"k": "bld", "label": "Навіс для трактора й причепа", "x": 87.5, "y": 35.5, "w": 7, "h": 6, "color": "#bfa27a", "id": 118}, {"k": "bld", "label": "Навіс: сіно й солома", "x": 105.5, "y": 22.5, "w": 6, "h": 4, "color": "#d8b86a", "id": 119}, {"k": "bld", "label": "Резервуар для води ~90 м³", "x": 120.5, "y": 22.5, "w": 8, "h": 5, "color": "#5fb0cf", "id": 120}, {"k": "tree", "type": "Мигдаль", "x": 107.5, "y": 34, "r": 2.8, "label": "Мигдаль", "id": 123}, {"k": "tree", "type": "Фісташка", "x": 116.5, "y": 34.5, "r": 2.5, "label": "Фісташка", "id": 124}, {"k": "tree", "type": "Мигдаль", "x": 125.5, "y": 34.5, "r": 2.8, "label": "Мигдаль", "id": 125}, {"k": "tree", "type": "Фісташка", "x": 134.5, "y": 35.5, "r": 2.5, "label": "Фісташка", "id": 126}, {"k": "tree", "type": "Мигдаль", "x": 143.5, "y": 36, "r": 2.8, "label": "Мигдаль", "id": 127}, {"k": "tree", "type": "Фісташка", "x": 108, "y": 43, "r": 2.5, "label": "Фісташка", "id": 128}, {"k": "tree", "type": "Мигдаль", "x": 117, "y": 43, "r": 2.8, "label": "Мигдаль", "id": 129}, {"k": "tree", "type": "Фісташка", "x": 125.5, "y": 43.5, "r": 2.5, "label": "Фісташка", "id": 130}, {"k": "tree", "type": "Мигдаль", "x": 135, "y": 44, "r": 2.8, "label": "Мигдаль", "id": 131}, {"k": "tree", "type": "Фісташка", "x": 143.5, "y": 45, "r": 2.5, "label": "Фісташка", "id": 132}, {"k": "tree", "type": "Мигдаль", "x": 143.5, "y": 56.5, "r": 2.8, "label": "Мигдаль", "id": 133}, {"k": "tree", "type": "Фісташка", "x": 142, "y": 26, "r": 2.5, "label": "Фісташка", "id": 134}, {"k": "fount", "label": "Фонтан біля в'їзду до тераси", "x": 81, "y": 61, "r": 2, "id": 135}, {"k": "fount", "label": "Старий фонтан-рукомийник", "x": 66, "y": 84.5, "r": 0.8, "id": 136}, {"k": "bld", "label": "Курник", "x": 62.5, "y": 27.5, "w": 5, "h": 4, "color": "#d9a35c", "id": 138}, {"k": "zone", "label": "Куточок у саду: столик", "x": 63.5, "y": 83.0, "w": 5, "h": 4, "color": "#e3d6b4", "id": 139}]));['farmplan-arranged-v3','farmplan-fix-v4','farmplan-fix-v5','farmplan-fix-v6','farmplan-fix-v7','farmplan-fount-v8','farmplan-real-v9','farmplan-house-v10'].forEach(k=>localStorage.setItem(k,'1'))}}catch(e){}</script>
+</head>
+<body>
+<a href="../" style="position:fixed;z-index:50;top:10px;right:10px;font:600 14px system-ui,sans-serif;background:rgba(30,26,20,.7);color:#fff;text-decoration:none;padding:12px 16px;border-radius:22px;backdrop-filter:blur(6px)">⌂ Головна</a>
+<style>
+header{padding:14px 16px 6px;max-width:1300px;margin:auto}
+h1{margin:0;font-size:clamp(24px,3.5vw,34px);line-height:1.05;font-weight:600}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;max-width:1300px;margin:auto;align-items:center}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 16px 24px;max-width:1300px;margin:auto}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;height:auto;background:#e6d6ae;border-radius:10px;touch-action:none;user-select:none;display:block}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{margin:0 0 8px;font-size:16px}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.row label{color:var(--mut);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#sum div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line);font-size:14px}
+#sum b{font-weight:600}
+.hint{color:var(--mut);font-size:13px;margin:0}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+<style>
+.bar select{max-width:190px}
+#drawHint{display:none;background:#c8601e;color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
+#drawHint.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#drawHint button{background:#fff;color:#c8601e;border:0}
+</style>
+<header><h1>План ферми · 1,5 га</h1><p>Тягни будь-що мишкою або пальцем. Клікни, щоб підписати чи змінити. Помаранчеві квадратики змінюють розмір або рухають точки паркану. Усе зберігається в цьому браузері.</p></header>
+<div class="bar">
+  <select id="ttype" aria-label="Вид рослини"></select>
+  <button class="pri" id="addPlant">+ Посадити</button>
+  <button id="addHive">+ Вулик</button>
+  <button id="addFence">+ Паркан</button>
+  <button id="addGate">+ Хвіртка</button>
+  <button id="addFount">+ Фонтан</button>
+  <button id="addZone">+ Зона</button>
+  <button id="addBld">+ Будівля</button>
+  <button id="arrange">✦ Розставити гарно</button>
+  <button id="undo">↶ Назад</button>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="snap" checked style="min-height:auto"> прилипати до 0,5 м</label>
+</div>
+<div class="bar"><div id="drawHint">Клікай по плану, щоб ставити точки паркану <button id="drawDone">Готово</button><button id="drawUndo">Прибрати точку</button></div></div>
+<div class="wrap">
+  <svg id="map" viewBox="-4 -6 158 120" aria-label="План ділянки"></svg>
+  <aside>
+    <div class="card" id="props"></div>
+    <div class="card"><h2>Підсумок</h2><div id="sum"></div></div>
+    <div class="card"><details><summary>Зберегти / перенести план</summary>
+      <p class="hint">Скопіюй текст і надішли мені, щоб я переніс план у 3D, або встав сюди план з іншого пристрою.</p>
+      <textarea id="json" aria-label="План у вигляді тексту"></textarea>
+      <div class="btns" style="margin-top:8px"><button id="copy">Копіювати</button><button id="load">Завантажити з поля</button><button id="reset">Початковий план</button></div>
+      <p class="hint" id="msg"></p></details></div>
+  </aside>
+</div>
+<script>
+{
+const TREES={'Олива':['#8d9a5e',3],'Лимон':['#e8c92a',2],'Апельсин':['#f29a2e',2.2],'Мандарин':['#f5a54a',1.8],'Груша':['#b9c46a',2.5],'Яблуня':['#d9604f',2.5],'Слива':['#8a5aa8',2.2],'Вишня':['#c2304a',2.5],'Черешня':['#a8203a',2.8],'Абрикос':['#f0b060',2.5],'Персик':['#f08a70',2.2],'Інжир':['#6a8a3a',3],'Гранат':['#b83a3a',1.8],'Мигдаль':['#e3c0c0',2.8],'Шовковиця':['#5a3a5a',3],'Рожкове дерево':['#4f6a2a',3.5],'Кипарис':['#2f4a26',.9],'Пальма':['#9ab04a',2.2],'Мушмула':['#e8a040',2.2],'Хурма':['#e87a2a',2.5],'Айва':['#e2cc50',2.2],'Фісташка':['#9aae5a',2.5]};
+const BUSHES={'Малина':['#c23a5a',.7],'Лохина':['#4a5aa8',.8],'Ожина':['#3a2a4a',.9]};
+const FENCES={'Дерев\'яний паркан':['#7a5530',.45,''],'Сітка':['#5d6a6a',.3,'1 .6'],'Перегородка':['#9a7a48',.35,'1.6 .8'],'Кам\'яна стіна':['#9a8f7a',.8,'']};
+const T=(type,x,y,label)=>({k:'tree',type,x,y,r:TREES[type][1],label:label||type});
+const U=(type,x,y)=>({k:'bush',type,x,y,r:BUSHES[type][1],label:type});
+const Z=(label,x,y,w,h,color,extra={})=>({k:'zone',label,x,y,w,h,color,...extra});
+const B=(label,x,y,w,h,color)=>({k:'bld',label,x,y,w,h,color});
+const H=(n,x,y)=>({k:'hive',label:'Вулик '+n,x,y});
+const F=(label,style,pts)=>({k:'fence',label,style,pts});
+const G=(x,y,rot=0)=>({k:'gate',label:'Хвіртка',x,y,rot,w:3});
+function extras(){const a=[];
+  for(let y=3;y<=60;y+=5){a.push(T('Кипарис',77.5,y),T('Кипарис',84.5,y))}
+  let n=1;for(let r=0;r<2;r++)for(let c=0;c<5;c++)a.push(H(n++,133.5+c*2.8,5+r*4.5));
+  for(let i=0;i<6;i++)a.push(U('Малина',124+i*1.8,41.5));
+  for(let i=0;i<6;i++)a.push(U('Лохина',124+i*2,45.5));
+  for(let i=0;i<4;i++)a.push(U('Ожина',124+i*2.4,49.5));
+  a.push(Z('Лавандова полянка',137,40,11,10,'#b9a3d9',{lav:true}));
+  a.push(F('Огорожа пасовища','Дерев\'яний паркан',[[1,1],[60,1],[60,64],[1,64],[1,1]]));
+  a.push(F('Перегородка для ротації','Перегородка',[[30.5,1],[30.5,30.5]]),F('Перегородка для ротації','Перегородка',[[30.5,34.5],[30.5,64]]),G(30.5,32.5,90),G(60,22,90));
+  return a}
+function initial(){const a=[
+  Z('Дорога',79,0,4,63,'#cdb88c'),
+  Z('Пасовище: альпаки + вівці',1,1,59,63,'#cfd99a'),
+  Z('Виноградник',86,16,62,18,'#c3cf8e',{rows:true}),
+  Z('Курятник і вигул',62,33,16,19,'#eadcb6'),
+  Z('Пасіка',131,2,17,12,'#f4e2a8'),
+  Z('Ягідник',122,39,14,14,'#d3dca8'),
+  Z('Тераса',64,63,48,35,'#efe4c8'),
+  Z('Пергола',66,83,10,10,'#d7dfb0'),
+  B('Сарай: винарня + стійло',62,16,16,12,'#c89a5c'),
+  B('Будинок',78,68,16,10,'#e3b062'),
+  B('Басейн',84,86,10,4.5,'#3fb6d3')];
+  for(const[x,y]of[[6,74],[15,74],[24,74],[33,74],[10,84],[19,84],[28,84],[6,94],[15,94],[24,94],[33,94],[121,69],[130,69],[139,69],[126,79],[135,79],[144,79],[121,89],[130,89],[139,89]])a.push(T('Олива',x,y));
+  [['Лимон',44,71],['Апельсин',51,71],['Мандарин',58,71],['Лимон',44,80],['Апельсин',51,80],['Гранат',58,80]].forEach(([t,x,y])=>a.push(T(t,x,y)));
+  [['Груша',90,43],['Груша',96,43],['Яблуня',102,43],['Яблуня',108,43],['Слива',114,43],['Вишня',90,51],['Черешня',96,51],['Абрикос',102,51],['Персик',108,51],['Інжир',114,51]].forEach(([t,x,y])=>a.push(T(t,x,y)));
+  [['Шовковиця',12,20],['Інжир',45,20],['Шовковиця',15,48],['Рожкове дерево',45,48]].forEach(([t,x,y])=>a.push(T(t,x,y)));
+  a.push(...extras());a.forEach((o,i)=>o.id=i+1);return a}
+const KEY='farmplan-v2';let items=null,sel=null,hist=[];
+try{items=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(items)){let old=null;try{old=JSON.parse(localStorage.getItem('farmplan-v1'))}catch(e){}
+  if(Array.isArray(old)){items=old.filter(o=>!(o.k==='zone'&&/Город/.test(o.label))&&o.type!=='Кипарис');items.forEach(o=>{if(o.gate)delete o.gate;if(o.label==='Пасіка'){Object.assign(o,{x:131,y:2,w:17,h:12})}});
+    items.push(Z('Ягідник',122,39,14,14,'#d3dca8'),...extras());items.forEach((o,i)=>o.id=i+1)}
+  else items=initial()}
+let nid=Math.max(0,...items.map(o=>o.id))+1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(items));if(hist.length>80)hist.shift()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=document.getElementById('map');
+const ttype=document.getElementById('ttype');
+ttype.innerHTML=`<optgroup label="Дерева">${Object.keys(TREES).map(t=>`<option>${t}</option>`).join('')}</optgroup><optgroup label="Кущі">${Object.keys(BUSHES).map(t=>`<option>${t}</option>`).join('')}</optgroup>`;
+const lbl=(x,y,s,t,w='400')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="middle" fill="#2a261d" stroke="#f6efdc" stroke-width="${s*.28}" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${esc(t)}</text>`;
+let drawing=null;
+function draw(){
+  const by=k=>items.filter(o=>o.k===k);
+  let g=`<defs><pattern id="vr" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><line x1="0" y1="1.1" x2="2.2" y2="1.1" stroke="#6b7d3a" stroke-width=".35"/></pattern><pattern id="lv" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".35" fill="#7a5aa8"/></pattern><radialGradient id="cr" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>`;
+  g+=`<rect x="0" y="0" width="150" height="100" fill="#e6d6ae" stroke="#8a7550" stroke-width=".4"/>`;
+  for(let x=10;x<150;x+=10)g+=`<line x1="${x}" y1="0" x2="${x}" y2="100" stroke="#000" stroke-opacity=".06" stroke-width=".15"/>`;
+  for(let y=10;y<100;y+=10)g+=`<line x1="0" y1="${y}" x2="150" y2="${y}" stroke="#000" stroke-opacity=".06" stroke-width=".15"/>`;
+  g+=`<rect x="0" y="102" width="150" height="7" rx="1" fill="#3d8fb8"/><text x="75" y="106.6" font-size="2.6" text-anchor="middle" fill="#fff">схил вниз · вид на море</text>`;
+  g+=`<text x="0" y="-2" font-size="2.4" fill="#6d6453">0</text><text x="150" y="-2" font-size="2.4" text-anchor="end" fill="#6d6453">150 м</text><line x1="20" y1="-3" x2="30" y2="-3" stroke="#6d6453" stroke-width=".4"/><text x="25" y="-4" font-size="2" text-anchor="middle" fill="#6d6453">10 м</text><text x="81" y="-2" font-size="2.4" text-anchor="middle" fill="#6d6453">в'їзд ↓</text>`;
+  for(const o of by('zone')){const s=sel===o.id;
+    g+=`<g data-id="${o.id}" style="cursor:move"><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx=".6" fill="${o.color}" stroke="${s?'#c8601e':'#8a7550'}" stroke-width="${s?.5:.2}" ${s?'stroke-dasharray="1 .6"':''}/>`;
+    if(o.rows)g+=`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="url(#vr)" pointer-events="none"/>`;
+    if(o.lav)g+=`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx=".6" fill="url(#lv)" pointer-events="none"/>`;
+    g+=`<text x="${o.x+1}" y="${o.y+2.8}" font-size="2.1" font-weight="600" fill="#3a3220" stroke="#f6efdc" stroke-width=".5" paint-order="stroke" pointer-events="none">${esc(o.label)}</text><text x="${o.x+1}" y="${o.y+5.2}" font-size="1.7" fill="#5d5440" pointer-events="none">${Math.round(o.w*o.h)} м²</text></g>`}
+  for(const o of by('bld')){const s=sel===o.id;
+    g+=`<g data-id="${o.id}" style="cursor:move"><rect x="${o.x+.4}" y="${o.y+.5}" width="${o.w}" height="${o.h}" fill="#000" opacity=".15"/><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.color}" stroke="${s?'#c8601e':'#5a3a20'}" stroke-width="${s?.6:.3}"/>${lbl(o.x+o.w/2,o.y+o.h/2+.7,1.9,o.label,'600')}</g>`}
+  for(const o of by('fence')){const s=sel===o.id,[c,w,da]=FENCES[o.style]||FENCES['Сітка'],pts=o.pts.map(p=>p.join(',')).join(' ');
+    g+=`<g data-id="${o.id}" style="cursor:move"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="2.4"/><polyline points="${pts}" fill="none" stroke="${s?'#c8601e':c}" stroke-width="${w}" stroke-dasharray="${da}" stroke-linejoin="round" stroke-linecap="round"/></g>`}
+  for(const o of by('gate')){const s=sel===o.id,r=o.rot||0;
+    g+=`<g data-id="${o.id}" style="cursor:move" transform="translate(${o.x} ${o.y}) rotate(${r})"><rect x="${-o.w/2-.6}" y="-1.4" width="${o.w+1.2}" height="2.8" fill="transparent"/><line x1="${-o.w/2}" y1="0" x2="${o.w/2}" y2="0" stroke="#e6d6ae" stroke-width=".9"/><path d="M${-o.w/2} 0 L${o.w/2-.4} -1.2" stroke="${s?'#c8601e':'#6a4520'}" stroke-width=".4" fill="none"/><path d="M${o.w/2} 0 A${o.w} ${o.w} 0 0 0 ${o.w/2-.4} -1.2" stroke="#6a4520" stroke-width=".15" stroke-dasharray=".4 .3" fill="none"/><circle cx="${-o.w/2}" cy="0" r=".45" fill="#6a4520"/><circle cx="${o.w/2}" cy="0" r=".45" fill="#6a4520"/></g>`}
+  for(const o of by('fount')){const s=sel===o.id;g+=`<g data-id="${o.id}" style="cursor:move"><circle cx="${o.x+.3}" cy="${o.y+.4}" r="${o.r+.4}" fill="#000" opacity=".15"/><circle cx="${o.x}" cy="${o.y}" r="${o.r+.4}" fill="#e8dcc0" stroke="${s?'#c8601e':'#9a8a6a'}" stroke-width="${s?.4:.2}"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#5fb8d8"/><circle cx="${o.x}" cy="${o.y}" r="${o.r*.6}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".15"/><circle cx="${o.x}" cy="${o.y}" r="${o.r*.25}" fill="#e8dcc0"/>${lbl(o.x,o.y+o.r+1.9,1.4,o.label)}</g>`}
+  for(const o of by('bush')){const s=sel===o.id,c=BUSHES[o.type]?.[0]||'#7a4a6a';
+    g+=`<g data-id="${o.id}" style="cursor:move"><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#5f7a35" stroke="${s?'#c8601e':'#3a4a20'}" stroke-width="${s?.35:.12}"/><circle cx="${o.x-o.r*.35}" cy="${o.y-o.r*.2}" r="${o.r*.22}" fill="${c}"/><circle cx="${o.x+o.r*.3}" cy="${o.y+o.r*.25}" r="${o.r*.22}" fill="${c}"/><circle cx="${o.x+o.r*.2}" cy="${o.y-o.r*.4}" r="${o.r*.18}" fill="${c}"/></g>`}
+  for(const o of by('hive')){const s=sel===o.id;
+    g+=`<g data-id="${o.id}" style="cursor:move"><rect x="${o.x-1}" y="${o.y-1}" width="2" height="2" fill="transparent"/><rect x="${o.x-.3}" y="${o.y-.25}" width=".6" height=".5" fill="#f2b632" stroke="${s?'#c8601e':'#7a4a10'}" stroke-width="${s?.2:.08}"/><rect x="${o.x-.34}" y="${o.y-.32}" width=".68" height=".16" fill="#9a6a2a"/>${lbl(o.x,o.y+1.5,1.1,o.label.replace('Вулик ','№'))}</g>`}
+  for(const o of by('tree')){const s=sel===o.id,c=TREES[o.type]?.[0]||'#7a8a4a';
+    g+=`<g data-id="${o.id}" style="cursor:move"><circle cx="${o.x+o.r*.25}" cy="${o.y+o.r*.3}" r="${o.r}" fill="#000" opacity=".13"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="${c}" stroke="${s?'#c8601e':'#00000040'}" stroke-width="${s?.45:.15}"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="url(#cr)" pointer-events="none"/>${o.type==='Кипарис'?'':lbl(o.x,o.y+o.r+1.7,1.45,o.label)}</g>`}
+  const s=items.find(o=>o.id===sel);
+  if(s&&(s.k==='zone'||s.k==='bld'))g+=`<rect data-h="r" x="${s.x+s.w-1.2}" y="${s.y+s.h-1.2}" width="2.4" height="2.4" fill="#c8601e" stroke="#fff" stroke-width=".2" style="cursor:nwse-resize"/>`;
+  if(s&&s.k==='fence')s.pts.forEach((p,i)=>g+=`<rect data-h="p${i}" x="${p[0]-1}" y="${p[1]-1}" width="2" height="2" fill="#c8601e" stroke="#fff" stroke-width=".2" style="cursor:move"/>`);
+  if(drawing)g+=`<polyline points="${drawing.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#c8601e" stroke-width=".5" stroke-dasharray="1 .5"/>`+drawing.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".7" fill="#c8601e"/>`).join('');
+  svg.innerHTML=g;summary();
+}
+function summary(){
+  const c={};items.filter(o=>o.k==='tree'||o.k==='bush').forEach(o=>c[o.type]=(c[o.type]||0)+1);
+  const nt=items.filter(o=>o.k==='tree').length,nb=items.filter(o=>o.k==='bush').length,nh=items.filter(o=>o.k==='hive').length;
+  const fl=items.filter(o=>o.k==='fence').reduce((a,o)=>a+o.pts.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-o.pts[i][0],p[1]-o.pts[i][1]),0),0);
+  let h=`<div><span>Дерев</span><b>${nt}</b></div><div><span>Ягідних кущів</span><b>${nb}</b></div><div><span>Вуликів</span><b>${nh}</b></div><div><span>Парканів і перегородок</span><b>${Math.round(fl)} м</b></div>`;
+  const v=items.find(o=>o.rows);if(v){const lz=Math.round(v.w*v.h/2.2);h+=`<div><span>Лоз у винограднику (≈)</span><b>${lz}</b></div><div><span>Вина на рік (≈)</span><b>${Math.round(lz*.6)}–${Math.round(lz*1.1)} л</b></div>`}
+  h+=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div><span>${esc(t)}</span><b>${n}</b></div>`).join('');
+  document.getElementById('sum').innerHTML=h;
+}
+const NAMES={tree:'Дерево',bush:'Ягідний кущ',zone:'Зона',bld:'Будівля',hive:'Вулик',fount:'Фонтан',fence:'Паркан',gate:'Хвіртка'};
+function props(){
+  const p=document.getElementById('props'),o=items.find(x=>x.id===sel);
+  if(!o){p.innerHTML='<h2>Нічого не вибрано</h2><p class="hint">Клікни на будь-що на плані. Delete видаляє, Ctrl+Z повертає.</p>';return}
+  let h=`<h2>${NAMES[o.k]}</h2><div class="row"><label for="pl">Підпис</label><input id="pl" value="${esc(o.label)}"></div>`;
+  if(o.k==='tree'||o.k==='bush'){const L=o.k==='tree'?TREES:BUSHES;h+=`<div class="row"><label for="pt">Вид</label><select id="pt">${Object.keys(L).map(t=>`<option${t===o.type?' selected':''}>${t}</option>`).join('')}</select></div><div class="row"><label for="pr">Крона, м</label><input id="pr" type="number" step=".1" min=".2" max="8" value="${o.r}"></div>`}
+  if(o.k==='zone'||o.k==='bld')h+=`<div class="row"><label for="pw">Ширина, м</label><input id="pw" type="number" step="1" min="1" value="${o.w}"></div><div class="row"><label for="ph">Довжина, м</label><input id="ph" type="number" step="1" min="1" value="${o.h}"></div><div class="row"><label for="pc">Колір</label><input id="pc" type="color" value="${o.color}"></div>`;
+  if(o.k==='fence'){const len=o.pts.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-o.pts[i][0],q[1]-o.pts[i][1]),0);h+=`<div class="row"><label for="ps">Тип</label><select id="ps">${Object.keys(FENCES).map(t=>`<option${t===o.style?' selected':''}>${t}</option>`).join('')}</select></div><p class="hint" style="margin-bottom:8px">Довжина ${Math.round(len)} м · тягни помаранчеві точки, щоб змінити форму</p><div class="btns" style="margin-bottom:8px"><button id="fcont">Продовжити лінію</button><button id="fpop">Прибрати останню точку</button></div>`}
+  if(o.k==='fount')h+=`<div class="row"><label for="pr">Радіус, м</label><input id="pr" type="number" step=".5" min=".5" max="6" value="${o.r}"></div>`;
+  if(o.k==='gate')h+=`<div class="row"><label for="pw">Ширина, м</label><input id="pw" type="number" step=".5" min="1" value="${o.w}"></div><div class="btns" style="margin-bottom:8px"><button id="grot">Повернути на 90°</button></div>`;
+  h+=`<div class="btns"><button id="dup">Дублювати</button><button id="del">Видалити</button></div>`;
+  p.innerHTML=h;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e){e.onfocus=push;e.oninput=()=>{f(e.value);save();draw()}}};
+  on('pl',v=>o.label=v);on('pr',v=>o.r=Math.max(.2,+v||1));on('pw',v=>o.w=Math.max(1,+v||1));on('ph',v=>o.h=Math.max(1,+v||1));on('pc',v=>o.color=v);
+  const pt=document.getElementById('pt');if(pt)pt.onchange=()=>{push();const L=o.k==='tree'?TREES:BUSHES,was=o.label===o.type;o.type=pt.value;o.r=L[pt.value][1];if(was)o.label=pt.value;save();draw();props()};
+  const ps=document.getElementById('ps');if(ps)ps.onchange=()=>{push();o.style=ps.value;save();draw()};
+  const ck=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  ck('grot',()=>{push();o.rot=((o.rot||0)+90)%180;save();draw()});
+  ck('fpop',()=>{if(o.pts.length>2){push();o.pts.pop();save();draw();props()}});
+  ck('fcont',()=>startDraw(o));
+  ck('del',()=>{push();items=items.filter(x=>x.id!==o.id);sel=null;save();draw();props()});
+  ck('dup',()=>{push();const c=JSON.parse(JSON.stringify(o));c.id=nid++;if(c.pts)c.pts=c.pts.map(q=>[q[0]+4,q[1]+4]);else{c.x+=4;c.y+=4}items.push(c);sel=c.id;save();draw();props()});
+}
+const hint=document.getElementById('drawHint');
+function startDraw(existing){push();if(existing){drawing={o:existing,pts:existing.pts}}else{const o=F('Паркан','Дерев\'яний паркан',[]);o.id=nid++;drawing={o,pts:o.pts,isNew:true}}hint.classList.add('on');draw()}
+function endDraw(){if(!drawing)return;const d=drawing;drawing=null;hint.classList.remove('on');
+  if(d.isNew){if(d.pts.length>=2){items.push(d.o);sel=d.o.id}else hist.pop()}save();draw();props()}
+const svgPt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const snapV=v=>document.getElementById('snap').checked?Math.round(v*2)/2:Math.round(v*10)/10;
+let drag=null;
+svg.addEventListener('pointerdown',e=>{const p=svgPt(e);
+  if(drawing){drawing.pts.push([snapV(p.x),snapV(p.y)]);draw();return}
+  const h=e.target.closest('[data-h]'),g=e.target.closest('[data-id]');
+  if(h){const o=items.find(x=>x.id===sel);push();const hv=h.dataset.h;drag=hv==='r'?{o,mode:'r',sx:p.x,sy:p.y,w:o.w,h:o.h}:{o,mode:'p',i:+hv.slice(1)};svg.setPointerCapture(e.pointerId);return}
+  if(!g){sel=null;draw();props();return}
+  const o=items.find(x=>x.id==g.dataset.id);sel=o.id;push();
+  drag={o,mode:'m',sx:p.x,sy:p.y,x:o.x,y:o.y,pts:o.pts?o.pts.map(q=>[...q]):null,moved:false};
+  svg.setPointerCapture(e.pointerId);draw();props();
+});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(e),o=drag.o;
+  if(drag.mode==='m'){const dx=p.x-drag.sx,dy=p.y-drag.sy;if(drag.pts)o.pts=drag.pts.map(q=>[snapV(q[0]+dx),snapV(q[1]+dy)]);else{o.x=snapV(drag.x+dx);o.y=snapV(drag.y+dy)}drag.moved=true}
+  else if(drag.mode==='r'){o.w=Math.max(1,snapV(drag.w+p.x-drag.sx));o.h=Math.max(1,snapV(drag.h+p.y-drag.sy))}
+  else o.pts[drag.i]=[snapV(p.x),snapV(p.y)];
+  draw()});
+const end=()=>{if(!drag)return;if(drag.mode==='m'&&!drag.moved)hist.pop();drag=null;save();props()};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+const addAt=o=>{push();o.id=nid++;items.push(o);sel=o.id;save();draw();props()};
+document.getElementById('addPlant').onclick=()=>{const t=ttype.value;addAt(TREES[t]?T(t,75,50):U(t,75,50))};
+document.getElementById('addHive').onclick=()=>addAt(H(items.filter(o=>o.k==='hive').length+1,140,58));
+document.getElementById('addFount').onclick=()=>addAt({k:'fount',label:'Фонтан',x:75,y:50,r:1.5});
+document.getElementById('addGate').onclick=()=>addAt(G(75,50,0));
+document.getElementById('addFence').onclick=()=>{sel=null;props();startDraw()};
+document.getElementById('drawDone').onclick=endDraw;
+document.getElementById('drawUndo').onclick=()=>{if(drawing&&drawing.pts.length){drawing.pts.pop();draw()}};
+document.getElementById('addZone').onclick=()=>addAt(Z('Нова зона',65,40,15,10,'#d8e0b0'));
+document.getElementById('addBld').onclick=()=>addAt(B('Нова будівля',70,45,8,6,'#d9b07a'));
+document.getElementById('undo').onclick=()=>{if(drawing){drawing=null;hint.classList.remove('on')}if(!hist.length)return;items=JSON.parse(hist.pop());sel=null;save();draw();props()};
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(drawing&&(e.key==='Enter'||e.key==='Escape')){endDraw();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();document.getElementById('undo').click()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel&&!typing){document.getElementById('del')?.click()}});
+const ta=document.getElementById('json'),msg=document.getElementById('msg');
+document.querySelector('details').ontoggle=()=>ta.value=JSON.stringify(items);
+document.getElementById('copy').onclick=async()=>{ta.value=JSON.stringify(items);try{await navigator.clipboard.writeText(ta.value);msg.textContent='Скопійовано.'}catch(e){ta.select();msg.textContent='Виділив текст — натисни Ctrl+C.'}};
+document.getElementById('load').onclick=()=>{try{const a=JSON.parse(ta.value);if(!Array.isArray(a))throw 0;push();items=a;nid=Math.max(0,...items.map(o=>o.id||0))+1;sel=null;save();draw();props();msg.textContent='Завантажено.'}catch(e){msg.textContent='Не вдалося прочитати текст плану.'}};
+document.getElementById('reset').onclick=()=>{push();items=initial();nid=items.length+1;sel=null;arrange();msg.textContent='Повернув початковий план (можна «Назад»).'};
+draw();props();
+
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+const bbox=(l,pad=0)=>{const xs=l.map(o=>o.x),ys=l.map(o=>o.y),x=Math.min(...xs)-pad,y=Math.min(...ys)-pad;return{x,y,w:Math.max(...xs)+pad-x,h:Math.max(...ys)+pad-y}};
+function grid(n,R,avoid,rand){if(!n)return[];let s=Math.sqrt(R.w*R.h/n)*1.05,pts=[];
+  for(let t=0;t<50;t++){pts=[];const dy=s*.866;let row=0;for(let y=R.y+Math.min(s/2,R.h/2);y<=R.y+R.h+.01;y+=dy,row++)for(let x=R.x+(row%2?s/2:0)+Math.min(s/4,R.w/2);x<=R.x+R.w+.01;x+=s)if(!avoid||!avoid(x,y))pts.push([x,y]);if(pts.length>=n)break;s*=.94}
+  const out=[];for(let i=0;i<n;i++){const p=pts[Math.floor(i*pts.length/n)]||[R.x+R.w/2,R.y+R.h/2];out.push([+(p[0]+(rand()-.5)*s*.18).toFixed(1),+(p[1]+(rand()-.5)*s*.18).toFixed(1)])}return out}
+function place(list,R,avoid,seed){const rand=rng(seed);const order=Object.keys(TREES).concat(Object.keys(BUSHES));list.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)||a.id-b.id);grid(list.length,R,avoid,rand).forEach((p,i)=>{list[i].x=p[0];list[i].y=p[1]})}
+const segD=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+const nearFence=(x,y,m)=>items.some(f=>f.k==='fence'&&f.pts.some((p,i)=>i&&segD(x,y,f.pts[i-1],p)<m));
+function arrange(){
+  const pz=items.find(o=>o.k==='zone'&&/Пасовище/.test(o.label));
+  const inP=o=>pz&&o.x>=pz.x&&o.x<=pz.x+pz.w&&o.y>=pz.y&&o.y<=pz.y+pz.h;
+  const trees=items.filter(o=>o.k==='tree'&&o.type!=='Кипарис');
+  const pas=trees.filter(inP);if(pas.length&&pz)place(pas,{x:pz.x+3.5,y:pz.y+3.5,w:pz.w-7,h:pz.h-7},(x,y)=>nearFence(x,y,3.2),11);
+  const orch=trees.filter(o=>!inP(o));
+  if(orch.length){const R=bbox(orch,0);place(orch,R,null,7);
+    const hives=items.filter(o=>o.k==='hive');hives.forEach((o,i)=>o.label='Вулик '+(i+1));
+    const HB=hives.length?bbox(hives,0):null;
+    if(HB&&HB.x<R.x+R.w&&HB.x+HB.w>R.x&&HB.y<R.y+R.h&&HB.y+HB.h>R.y){
+      const c=[];orch.forEach((a,i)=>orch.forEach((b,j)=>{if(j>i){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<Math.sqrt(R.w*R.h/orch.length)*1.25){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(orch.every(t=>Math.hypot(t.x-mx,t.y-my)>t.r+.9)&&c.every(q=>Math.hypot(q[0]-mx,q[1]-my)>2.2))c.push([mx,my])}}}));
+      c.sort((p,q)=>p[1]-q[1]||p[0]-q[0]);hives.forEach((o,i)=>{const p=c[Math.floor(i*c.length/hives.length)];if(p){o.x=+p[0].toFixed(1);o.y=+p[1].toFixed(1)}})}
+    else if(HB){hives.sort((a,b)=>a.x-b.x);hives.forEach((o,i)=>{o.x=+(HB.x+i*HB.w/Math.max(1,hives.length-1)).toFixed(1);o.y=+(HB.y+HB.h/2).toFixed(1)})}}
+  const bushes=items.filter(o=>o.k==='bush');if(bushes.length){const B0=bbox(bushes,0);const rows={};bushes.forEach(o=>(rows[o.type]=rows[o.type]||[]).push(o));
+    const per=Math.max(4,Math.floor(B0.w/2)+1),st=Math.max(1.6,B0.w/(per-1));let ry=B0.y;
+    for(const t of Object.keys(BUSHES)){const r=(rows[t]||[]).sort((a,b)=>a.x-b.x);r.forEach((o,i)=>{o.x=+(B0.x+(i%per)*st).toFixed(1);o.y=+(ry+Math.floor(i/per)*2.2).toFixed(1)});if(r.length)ry+=2.2*Math.ceil(r.length/per)+.8}}
+  save();draw();props()}
+try{if(!localStorage.getItem('farmplan-fix-v7')){items=[{"k": "zone", "label": "Дорога", "x": 79, "y": 0, "w": 4, "h": 63, "color": "#cdb88c", "id": 1}, {"k": "zone", "label": "Пасовище: альпаки + вівці", "x": 1, "y": 1, "w": 59, "h": 63, "color": "#cfd99a", "id": 2}, {"k": "zone", "label": "Виноградник", "x": 86.5, "y": 2, "w": 62, "h": 15, "color": "#c3cf8e", "rows": true, "id": 3}, {"k": "zone", "label": "Курятник і вигул", "x": 61.5, "y": 26, "w": 13, "h": 19, "color": "#eadcb6", "id": 4}, {"k": "zone", "label": "Тераса", "x": 69, "y": 63, "w": 48, "h": 35, "color": "#efe4c8", "id": 6}, {"k": "zone", "label": "Пергола", "x": 71, "y": 83, "w": 10, "h": 10, "color": "#d7dfb0", "id": 7}, {"k": "bld", "label": "Сарай: винарня + стійло", "x": 61.5, "y": 1, "w": 13, "h": 16, "color": "#c89a5c", "id": 8}, {"k": "bld", "label": "Будинок", "x": 86, "y": 64.5, "w": 27.5, "h": 14.5, "color": "#e3b062", "id": 9}, {"k": "bld", "label": "Басейн", "x": 84, "y": 86, "w": 10, "h": 4.5, "color": "#3fb6d3", "id": 10}, {"k": "tree", "type": "Олива", "x": 6.4, "y": 10.3, "r": 3, "label": "Олива", "id": 11}, {"k": "tree", "type": "Олива", "x": 19, "y": 9.5, "r": 3, "label": "Олива", "id": 12}, {"k": "tree", "type": "Олива", "x": 44, "y": 10.3, "r": 3, "label": "Олива", "id": 13}, {"k": "tree", "type": "Олива", "x": 55.2, "y": 10.4, "r": 3, "label": "Олива", "id": 14}, {"k": "tree", "type": "Олива", "x": 13.4, "y": 20.3, "r": 3, "label": "Олива", "id": 15}, {"k": "tree", "type": "Олива", "x": 24.7, "y": 21.2, "r": 3, "label": "Олива", "id": 16}, {"k": "tree", "type": "Олива", "x": 36.5, "y": 20.5, "r": 3, "label": "Олива", "id": 17}, {"k": "tree", "type": "Олива", "x": 49.3, "y": 21.5, "r": 3, "label": "Олива", "id": 18}, {"k": "tree", "type": "Олива", "x": 7.2, "y": 30.2, "r": 3, "label": "Олива", "id": 19}, {"k": "tree", "type": "Олива", "x": 18.8, "y": 31.6, "r": 3, "label": "Олива", "id": 20}, {"k": "tree", "type": "Олива", "x": 43.4, "y": 31.2, "r": 3, "label": "Олива", "id": 21}, {"k": "tree", "type": "Олива", "x": 55.1, "y": 30.5, "r": 3, "label": "Олива", "id": 22}, {"k": "tree", "type": "Олива", "x": 13, "y": 42, "r": 3, "label": "Олива", "id": 23}, {"k": "tree", "type": "Олива", "x": 24.3, "y": 40.7, "r": 3, "label": "Олива", "id": 24}, {"k": "tree", "type": "Олива", "x": 37.4, "y": 41.9, "r": 3, "label": "Олива", "id": 25}, {"k": "tree", "type": "Олива", "x": 48.1, "y": 41.1, "r": 3, "label": "Олива", "id": 26}, {"k": "tree", "type": "Олива", "x": 8.3, "y": 51.8, "r": 3, "label": "Олива", "id": 27}, {"k": "tree", "type": "Олива", "x": 18.5, "y": 51.9, "r": 3, "label": "Олива", "id": 28}, {"k": "tree", "type": "Олива", "x": 44.2, "y": 51.3, "r": 3, "label": "Олива", "id": 29}, {"k": "tree", "type": "Олива", "x": 56, "y": 50.7, "r": 3, "label": "Олива", "id": 30}, {"k": "tree", "type": "Лимон", "x": 61.5, "y": 84.5, "r": 2, "label": "Лимон", "id": 31}, {"k": "tree", "type": "Апельсин", "x": 54, "y": 84.5, "r": 2.2, "label": "Апельсин", "id": 32}, {"k": "tree", "type": "Апельсин", "x": 50.25, "y": 76, "r": 2.2, "label": "Апельсин", "id": 33}, {"k": "tree", "type": "Груша", "x": 16.5, "y": 84.5, "r": 2.5, "label": "Груша", "id": 34}, {"k": "tree", "type": "Груша", "x": 20.25, "y": 76, "r": 2.5, "label": "Груша", "id": 35}, {"k": "tree", "type": "Яблуня", "x": 9, "y": 84.5, "r": 2.5, "label": "Яблуня", "id": 36}, {"k": "tree", "type": "Яблуня", "x": 12.75, "y": 76, "r": 2.5, "label": "Яблуня", "id": 37}, {"k": "tree", "type": "Слива", "x": 20.25, "y": 93, "r": 2.2, "label": "Слива", "id": 38}, {"k": "tree", "type": "Вишня", "x": 31.5, "y": 84.5, "r": 2.5, "label": "Вишня", "id": 39}, {"k": "tree", "type": "Черешня", "x": 24, "y": 84.5, "r": 2.8, "label": "Черешня", "id": 40}, {"k": "tree", "type": "Абрикос", "x": 39, "y": 84.5, "r": 2.5, "label": "Абрикос", "id": 41}, {"k": "tree", "type": "Персик", "x": 27.75, "y": 93, "r": 2.2, "label": "Персик", "id": 42}, {"k": "tree", "type": "Лимон", "x": 57.75, "y": 76, "r": 2, "label": "Лимон", "id": 43}, {"k": "tree", "type": "Гранат", "x": 42.75, "y": 93, "r": 1.8, "label": "Гранат", "id": 44}, {"k": "tree", "type": "Гранат", "x": 35.25, "y": 93, "r": 1.8, "label": "Гранат", "id": 45}, {"k": "tree", "type": "Вишня", "x": 35.25, "y": 76, "r": 2.5, "label": "Вишня", "id": 46}, {"k": "tree", "type": "Персик", "x": 46.5, "y": 84.5, "r": 2.2, "label": "Персик", "id": 47}, {"k": "tree", "type": "Абрикос", "x": 42.75, "y": 76, "r": 2.5, "label": "Абрикос", "id": 48}, {"k": "tree", "type": "Черешня", "x": 27.75, "y": 76, "r": 2.8, "label": "Черешня", "id": 49}, {"k": "tree", "type": "Слива", "x": 12.75, "y": 93, "r": 2.2, "label": "Слива", "id": 50}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 52}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 53}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 54}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 55}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 56}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 57}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 58}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 59}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 60}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 61}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 62}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 63}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 64}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 65}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 66}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 67}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 68}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 69}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 70}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 71}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 72}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 73}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 74}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 75}, {"k": "hive", "label": "Вулик 1", "x": 12.75, "y": 80.3, "id": 76}, {"k": "hive", "label": "Вулик 2", "x": 20.25, "y": 80.3, "id": 77}, {"k": "hive", "label": "Вулик 3", "x": 27.75, "y": 80.3, "id": 78}, {"k": "hive", "label": "Вулик 4", "x": 35.25, "y": 80.3, "id": 79}, {"k": "hive", "label": "Вулик 5", "x": 42.75, "y": 80.3, "id": 80}, {"k": "hive", "label": "Вулик 6", "x": 50.25, "y": 80.3, "id": 81}, {"k": "hive", "label": "Вулик 7", "x": 57.75, "y": 80.3, "id": 82}, {"k": "hive", "label": "Вулик 8", "x": 9, "y": 88.8, "id": 83}, {"k": "hive", "label": "Вулик 9", "x": 16.5, "y": 88.8, "id": 84}, {"k": "hive", "label": "Вулик 10", "x": 24, "y": 88.8, "id": 85}, {"k": "bush", "type": "Малина", "x": 8, "y": 68.5, "r": 0.7, "label": "Малина", "id": 86}, {"k": "bush", "type": "Малина", "x": 11, "y": 68.5, "r": 0.7, "label": "Малина", "id": 87}, {"k": "bush", "type": "Малина", "x": 14, "y": 68.5, "r": 0.7, "label": "Малина", "id": 88}, {"k": "bush", "type": "Малина", "x": 17, "y": 68.5, "r": 0.7, "label": "Малина", "id": 89}, {"k": "bush", "type": "Малина", "x": 20, "y": 68.5, "r": 0.7, "label": "Малина", "id": 90}, {"k": "bush", "type": "Малина", "x": 23, "y": 68.5, "r": 0.7, "label": "Малина", "id": 91}, {"k": "bush", "type": "Лохина", "x": 26, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 92}, {"k": "bush", "type": "Лохина", "x": 29, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 93}, {"k": "bush", "type": "Лохина", "x": 32, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 94}, {"k": "bush", "type": "Лохина", "x": 35, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 95}, {"k": "bush", "type": "Лохина", "x": 38, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 96}, {"k": "bush", "type": "Лохина", "x": 41, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 97}, {"k": "bush", "type": "Ожина", "x": 44, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 98}, {"k": "bush", "type": "Ожина", "x": 47, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 99}, {"k": "bush", "type": "Ожина", "x": 50, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 100}, {"k": "bush", "type": "Ожина", "x": 53, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 101}, {"k": "zone", "label": "Лавандова полянка", "x": 118.5, "y": 63, "w": 30, "h": 34, "color": "#b9a3d9", "lav": true, "id": 102}, {"k": "fence", "label": "Огорожа пасовища", "style": "Дерев'яний паркан", "pts": [[1, 1], [60, 1], [60, 64], [1, 64], [1, 1]], "id": 103}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 1], [30.5, 30.5]], "id": 104}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 34.5], [30.5, 64]], "id": 105}, {"k": "gate", "label": "Хвіртка", "x": 30.5, "y": 32.5, "rot": 90, "w": 3, "id": 106}, {"k": "gate", "label": "Хвіртка", "x": 60, "y": 22, "rot": 90, "w": 3, "id": 107}, {"k": "hive", "label": "Вулик 11", "x": 31.5, "y": 88.8, "id": 108}, {"k": "hive", "label": "Вулик 12", "x": 39, "y": 88.8, "id": 109}, {"k": "hive", "label": "Вулик 13", "x": 46.5, "y": 88.8, "id": 110}, {"k": "hive", "label": "Вулик 14", "x": 54, "y": 88.8, "id": 111}, {"k": "hive", "label": "Вулик 15", "x": 61.5, "y": 88.8, "id": 112}, {"k": "bush", "type": "Ожина", "x": 56, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 113}, {"k": "bush", "type": "Ожина", "x": 59, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 114}, {"k": "tree", "type": "Хурма", "x": 57.75, "y": 93, "r": 2.5, "label": "Хурма", "id": 115}, {"k": "tree", "type": "Хурма", "x": 50.25, "y": 93, "r": 2.5, "label": "Хурма", "id": 116}, {"k": "zone", "label": "Парковка + причіп", "x": 86, "y": 21, "w": 14, "h": 13, "color": "#d4c9b2", "id": 117}, {"k": "bld", "label": "Гараж", "x": 86, "y": 35, "w": 10, "h": 7, "color": "#bfa27a", "id": 118}, {"k": "bld", "label": "Навіс: сіно й солома", "x": 103, "y": 21, "w": 11, "h": 7, "color": "#d8b86a", "id": 119}, {"k": "bld", "label": "Резервуар для води ~80 м³", "x": 118, "y": 21, "w": 13, "h": 8, "color": "#5fb0cf", "id": 120}, {"k": "zone", "label": "Обідня зона під виноградом", "x": 106, "y": 48, "w": 14, "h": 11, "color": "#d7dfb0", "id": 121}, {"k": "bld", "label": "Літня кухня + forno", "x": 93, "y": 51, "w": 11, "h": 7, "color": "#d9a06a", "id": 122}, {"k": "tree", "type": "Мигдаль", "x": 127, "y": 36, "r": 2.8, "label": "Мигдаль", "id": 123}, {"k": "tree", "type": "Фісташка", "x": 134, "y": 36, "r": 2.5, "label": "Фісташка", "id": 124}, {"k": "tree", "type": "Мигдаль", "x": 141, "y": 36, "r": 2.8, "label": "Мигдаль", "id": 125}, {"k": "tree", "type": "Фісташка", "x": 130.5, "y": 43, "r": 2.5, "label": "Фісташка", "id": 126}, {"k": "tree", "type": "Мигдаль", "x": 137.5, "y": 43, "r": 2.8, "label": "Мигдаль", "id": 127}, {"k": "tree", "type": "Фісташка", "x": 144.5, "y": 43, "r": 2.5, "label": "Фісташка", "id": 128}, {"k": "tree", "type": "Мигдаль", "x": 127, "y": 50, "r": 2.8, "label": "Мигдаль", "id": 129}, {"k": "tree", "type": "Фісташка", "x": 134, "y": 50, "r": 2.5, "label": "Фісташка", "id": 130}, {"k": "tree", "type": "Мигдаль", "x": 141, "y": 50, "r": 2.8, "label": "Мигдаль", "id": 131}, {"k": "tree", "type": "Фісташка", "x": 130.5, "y": 57, "r": 2.5, "label": "Фісташка", "id": 132}, {"k": "tree", "type": "Мигдаль", "x": 137.5, "y": 57, "r": 2.8, "label": "Мигдаль", "id": 133}, {"k": "tree", "type": "Фісташка", "x": 144.5, "y": 57, "r": 2.5, "label": "Фісташка", "id": 134}];nid=Math.max(...items.map(o=>o.id))+1;save();draw();props();localStorage.setItem('farmplan-fix-v7','1')}}catch(e){}
+try{if(!localStorage.getItem('farmplan-fount-v8')){if(!items.some(o=>o.k==='fount')){[['Фонтан біля в\'їзду до тераси',81,61,2],['Фонтан у саду',66,84.5,1.2],['Фонтан в обідній зоні',113,53.5,1.2]].forEach(([l,x,y,r])=>items.push({k:'fount',label:l,x,y,r,id:nid++}));save();draw()}localStorage.setItem('farmplan-fount-v8','1')}}catch(e){}
+try{if(!localStorage.getItem('farmplan-real-v9')){const R=[[/^Будинок/,16,10],[/Сарай/,12,10],[/^Гараж/,7,6],[/Навіс/,6,4],[/Резервуар/,8,5],[/Літня кухня/,5,4],[/Обідня зона/,8,6],[/^Басейн/,10,5],[/^Пергола/,6,5]];
+ for(const o of items){const m=R.find(r=>r[0].test(o.label));if(m&&o.w){o.x=+(o.x+(o.w-m[1])/2).toFixed(1);o.y=+(o.y+(o.h-m[2])/2).toFixed(1);o.w=m[1];o.h=m[2];if(/Резервуар/.test(o.label))o.label='Резервуар для води ~90 м³'}}
+ const cz=items.find(o=>o.k==='zone'&&/Курятник/.test(o.label));if(cz&&!items.some(o=>o.label==='Курник')){items.push({k:'bld',label:'Курник',x:cz.x+1,y:cz.y+1.5,w:5,h:4,color:'#d9a35c',id:nid++});cz.label='Вигул для курей'}
+ save();draw();localStorage.setItem('farmplan-real-v9','1')}}catch(e){}
+try{if(!localStorage.getItem('farmplan-house-v10')){
+ items=items.filter(o=>!((o.k==='bld'&&/^Басейн|Літня кухня/.test(o.label))||(o.k==='zone'&&/^Пергола|Обідня зона/.test(o.label))||(o.k==='fount'&&/обідн/i.test(o.label))));
+ for(const o of items){if(o.k==='zone'&&/^Тераса/.test(o.label)){o.label='Двір (брущатка)';}
+  if(o.k==='bld'&&/^Будинок/.test(o.label)){o.x=+(o.x+(o.w-18)/2).toFixed(1);o.y=+(o.y+(o.h-11)/2).toFixed(1);o.w=18;o.h=11;o.label='Будинок (дах-тераса з басейном)'}
+  if(o.k==='bld'&&/^Гараж$/.test(o.label))o.label='Навіс для трактора й причепа';
+  if(o.k==='fount'&&/у саду/.test(o.label)){o.label='Старий фонтан-рукомийник';o.r=.8}}
+ const f=items.find(o=>o.k==='fount'&&/рукомийник/.test(o.label));
+ if(f&&!items.some(o=>/Куточок у саду/.test(o.label)))items.push({k:'zone',label:'Куточок у саду: столик',x:+(f.x-2.5).toFixed(1),y:+(f.y-1.5).toFixed(1),w:5,h:4,color:'#e3d6b4',id:nid++});
+ save();draw();localStorage.setItem('farmplan-house-v10','1')}}catch(e){}
+document.getElementById('arrange').onclick=()=>{push();arrange()};
+}
+</script>
+</body>
+</html>

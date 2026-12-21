@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ферма в 3D</title>
+<meta name="claude:search" content="Інтерактивна 3D-модель сицилійської ферми на схилі над морем: будинок, виноградник, сад, оливи, пасовище з альпаками й вівцями, пасіка, лаванда, фонтани. Можна обертати камеру, перемикати точки огляду, змінювати час доби й вставляти новий план ділянки. Схоже на архітектурну візуалізацію або віртуальний тур маєтком.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fbbe0;font:15px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:#fff}
+canvas{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;z-index:50;top:10px;right:10px;font:600 14px system-ui,sans-serif;background:rgba(30,26,20,.7);color:#fff;text-decoration:none;padding:12px 16px;border-radius:22px;backdrop-filter:blur(6px)">⌂ Головна</a>
+<style>
+#title{position:fixed;left:16px;top:14px;text-shadow:0 1px 8px rgba(0,0,0,.45);pointer-events:none}
+#title h1{margin:0;font-size:clamp(22px,4vw,34px);font-weight:600;line-height:1.05}
+#title p{margin:4px 0 0;font-size:13px;opacity:.92}
+#ui{position:fixed;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;pointer-events:none}
+#ui>*{pointer-events:auto}
+#ui button,#plan button{font:600 14px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(20,30,40,.55);color:#fff;backdrop-filter:blur(8px);cursor:pointer}
+#ui button.on{background:#f2b632;color:#1d1a14}
+#ui button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(20,30,40,.55);backdrop-filter:blur(8px);border-radius:22px;padding:0 14px;min-height:44px}
+.pill input{width:120px;accent-color:#f2b632}
+#plan{position:fixed;right:12px;top:62px;width:min(360px,calc(100% - 24px));background:rgba(20,26,32,.85);backdrop-filter:blur(10px);border-radius:12px;padding:12px;display:none}
+#plan.on{display:block}
+#plan textarea{width:100%;height:120px;font:12px ui-monospace,monospace;border-radius:8px;border:0;padding:8px}
+#plan p{margin:0 0 8px;font-size:13px;opacity:.9}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#8fbbe0;font-size:18px;transition:opacity .6s}
+</style>
+<div id="load">Садимо дерева…</div>
+<div id="title"><h1>Ферма в 3D</h1><p>Тягни мишкою, щоб обертати · колесо або два пальці — зум</p></div>
+<div id="plan"><p>Встав сюди текст плану з редактора («Зберегти / перенести план» → «Копіювати») — модель перебудується.</p><textarea id="planTxt" aria-label="Текст плану"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="planGo">Перебудувати</button><button id="planX">Закрити</button></div><p id="planMsg" style="margin-top:8px"></p></div>
+<div id="ui">
+  <button data-v="over" class="on">Огляд</button>
+  <button data-v="house">Будинок</button>
+  <button data-v="alley">Алея</button>
+  <button data-v="pasture">Пасовище</button>
+  <button data-v="garden">Сад</button>
+  <button data-v="sea">З даху</button>
+  <label class="pill">🕐 <input id="tod" type="range" min="6" max="20.5" step=".25" value="16" aria-label="Час доби"><span id="todL">16:00</span></label>
+  <button id="snd">🔈 Звук</button>
+  <button id="planBtn">План</button>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {Sky} from 'three/addons/objects/Sky.js';
+import {Water} from 'three/addons/objects/Water.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const R=THREE;
+let PLAN=[{"k": "zone", "label": "Дорога", "x": 79, "y": 0, "w": 4, "h": 63, "color": "#cdb88c", "id": 1}, {"k": "zone", "label": "Пасовище: альпаки + вівці", "x": 1, "y": 1, "w": 59, "h": 63, "color": "#cfd99a", "id": 2}, {"k": "zone", "label": "Виноградник", "x": 86.5, "y": 2, "w": 62, "h": 15, "color": "#c3cf8e", "rows": true, "id": 3}, {"k": "zone", "label": "Вигул для курей", "x": 61.5, "y": 26, "w": 13, "h": 19, "color": "#eadcb6", "id": 4}, {"k": "zone", "label": "Двір (брущатка)", "x": 69, "y": 63, "w": 48, "h": 35, "color": "#efe4c8", "id": 6}, {"k": "bld", "label": "Сарай: винарня + стійло", "x": 62, "y": 4, "w": 12, "h": 10, "color": "#c89a5c", "id": 8}, {"k": "bld", "label": "Будинок (дах-тераса з басейном)", "x": 90.8, "y": 66.3, "w": 18, "h": 11, "color": "#e3b062", "id": 9}, {"k": "tree", "type": "Олива", "x": 6.4, "y": 10.3, "r": 3, "label": "Олива", "id": 11}, {"k": "tree", "type": "Олива", "x": 19, "y": 9.5, "r": 3, "label": "Олива", "id": 12}, {"k": "tree", "type": "Олива", "x": 44, "y": 10.3, "r": 3, "label": "Олива", "id": 13}, {"k": "tree", "type": "Олива", "x": 55.2, "y": 10.4, "r": 3, "label": "Олива", "id": 14}, {"k": "tree", "type": "Олива", "x": 13.4, "y": 20.3, "r": 3, "label": "Олива", "id": 15}, {"k": "tree", "type": "Олива", "x": 24.7, "y": 21.2, "r": 3, "label": "Олива", "id": 16}, {"k": "tree", "type": "Олива", "x": 36.5, "y": 20.5, "r": 3, "label": "Олива", "id": 17}, {"k": "tree", "type": "Олива", "x": 49.3, "y": 21.5, "r": 3, "label": "Олива", "id": 18}, {"k": "tree", "type": "Олива", "x": 7.2, "y": 30.2, "r": 3, "label": "Олива", "id": 19}, {"k": "tree", "type": "Олива", "x": 18.8, "y": 31.6, "r": 3, "label": "Олива", "id": 20}, {"k": "tree", "type": "Олива", "x": 43.4, "y": 31.2, "r": 3, "label": "Олива", "id": 21}, {"k": "tree", "type": "Олива", "x": 55.1, "y": 30.5, "r": 3, "label": "Олива", "id": 22}, {"k": "tree", "type": "Олива", "x": 13, "y": 42, "r": 3, "label": "Олива", "id": 23}, {"k": "tree", "type": "Олива", "x": 24.3, "y": 40.7, "r": 3, "label": "Олива", "id": 24}, {"k": "tree", "type": "Олива", "x": 37.4, "y": 41.9, "r": 3, "label": "Олива", "id": 25}, {"k": "tree", "type": "Олива", "x": 48.1, "y": 41.1, "r": 3, "label": "Олива", "id": 26}, {"k": "tree", "type": "Олива", "x": 8.3, "y": 51.8, "r": 3, "label": "Олива", "id": 27}, {"k": "tree", "type": "Олива", "x": 18.5, "y": 51.9, "r": 3, "label": "Олива", "id": 28}, {"k": "tree", "type": "Олива", "x": 44.2, "y": 51.3, "r": 3, "label": "Олива", "id": 29}, {"k": "tree", "type": "Олива", "x": 56, "y": 50.7, "r": 3, "label": "Олива", "id": 30}, {"k": "tree", "type": "Лимон", "x": 61.5, "y": 84.5, "r": 2, "label": "Лимон", "id": 31}, {"k": "tree", "type": "Апельсин", "x": 54, "y": 84.5, "r": 2.2, "label": "Апельсин", "id": 32}, {"k": "tree", "type": "Апельсин", "x": 50.25, "y": 76, "r": 2.2, "label": "Апельсин", "id": 33}, {"k": "tree", "type": "Груша", "x": 16.5, "y": 84.5, "r": 2.5, "label": "Груша", "id": 34}, {"k": "tree", "type": "Груша", "x": 20.25, "y": 76, "r": 2.5, "label": "Груша", "id": 35}, {"k": "tree", "type": "Яблуня", "x": 9, "y": 84.5, "r": 2.5, "label": "Яблуня", "id": 36}, {"k": "tree", "type": "Яблуня", "x": 12.75, "y": 76, "r": 2.5, "label": "Яблуня", "id": 37}, {"k": "tree", "type": "Слива", "x": 20.25, "y": 93, "r": 2.2, "label": "Слива", "id": 38}, {"k": "tree", "type": "Вишня", "x": 31.5, "y": 84.5, "r": 2.5, "label": "Вишня", "id": 39}, {"k": "tree", "type": "Черешня", "x": 24, "y": 84.5, "r": 2.8, "label": "Черешня", "id": 40}, {"k": "tree", "type": "Абрикос", "x": 39, "y": 84.5, "r": 2.5, "label": "Абрикос", "id": 41}, {"k": "tree", "type": "Персик", "x": 27.75, "y": 93, "r": 2.2, "label": "Персик", "id": 42}, {"k": "tree", "type": "Лимон", "x": 57.75, "y": 76, "r": 2, "label": "Лимон", "id": 43}, {"k": "tree", "type": "Гранат", "x": 42.75, "y": 93, "r": 1.8, "label": "Гранат", "id": 44}, {"k": "tree", "type": "Гранат", "x": 35.25, "y": 93, "r": 1.8, "label": "Гранат", "id": 45}, {"k": "tree", "type": "Вишня", "x": 35.25, "y": 76, "r": 2.5, "label": "Вишня", "id": 46}, {"k": "tree", "type": "Персик", "x": 46.5, "y": 84.5, "r": 2.2, "label": "Персик", "id": 47}, {"k": "tree", "type": "Абрикос", "x": 42.75, "y": 76, "r": 2.5, "label": "Абрикос", "id": 48}, {"k": "tree", "type": "Черешня", "x": 27.75, "y": 76, "r": 2.8, "label": "Черешня", "id": 49}, {"k": "tree", "type": "Слива", "x": 12.75, "y": 93, "r": 2.2, "label": "Слива", "id": 50}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 52}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 3, "r": 0.9, "label": "Кипарис", "id": 53}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 54}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 8, "r": 0.9, "label": "Кипарис", "id": 55}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 56}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 13, "r": 0.9, "label": "Кипарис", "id": 57}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 58}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 18, "r": 0.9, "label": "Кипарис", "id": 59}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 60}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 23, "r": 0.9, "label": "Кипарис", "id": 61}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 62}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 28, "r": 0.9, "label": "Кипарис", "id": 63}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 64}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 33, "r": 0.9, "label": "Кипарис", "id": 65}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 66}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 38, "r": 0.9, "label": "Кипарис", "id": 67}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 68}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 43, "r": 0.9, "label": "Кипарис", "id": 69}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 70}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 48, "r": 0.9, "label": "Кипарис", "id": 71}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 72}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 53, "r": 0.9, "label": "Кипарис", "id": 73}, {"k": "tree", "type": "Кипарис", "x": 77.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 74}, {"k": "tree", "type": "Кипарис", "x": 84.5, "y": 58, "r": 0.9, "label": "Кипарис", "id": 75}, {"k": "hive", "label": "Вулик 1", "x": 12.75, "y": 80.3, "id": 76}, {"k": "hive", "label": "Вулик 2", "x": 20.25, "y": 80.3, "id": 77}, {"k": "hive", "label": "Вулик 3", "x": 27.75, "y": 80.3, "id": 78}, {"k": "hive", "label": "Вулик 4", "x": 35.25, "y": 80.3, "id": 79}, {"k": "hive", "label": "Вулик 5", "x": 42.75, "y": 80.3, "id": 80}, {"k": "hive", "label": "Вулик 6", "x": 50.25, "y": 80.3, "id": 81}, {"k": "hive", "label": "Вулик 7", "x": 57.75, "y": 80.3, "id": 82}, {"k": "hive", "label": "Вулик 8", "x": 9, "y": 88.8, "id": 83}, {"k": "hive", "label": "Вулик 9", "x": 16.5, "y": 88.8, "id": 84}, {"k": "hive", "label": "Вулик 10", "x": 24, "y": 88.8, "id": 85}, {"k": "bush", "type": "Малина", "x": 8, "y": 68.5, "r": 0.7, "label": "Малина", "id": 86}, {"k": "bush", "type": "Малина", "x": 11, "y": 68.5, "r": 0.7, "label": "Малина", "id": 87}, {"k": "bush", "type": "Малина", "x": 14, "y": 68.5, "r": 0.7, "label": "Малина", "id": 88}, {"k": "bush", "type": "Малина", "x": 17, "y": 68.5, "r": 0.7, "label": "Малина", "id": 89}, {"k": "bush", "type": "Малина", "x": 20, "y": 68.5, "r": 0.7, "label": "Малина", "id": 90}, {"k": "bush", "type": "Малина", "x": 23, "y": 68.5, "r": 0.7, "label": "Малина", "id": 91}, {"k": "bush", "type": "Лохина", "x": 26, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 92}, {"k": "bush", "type": "Лохина", "x": 29, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 93}, {"k": "bush", "type": "Лохина", "x": 32, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 94}, {"k": "bush", "type": "Лохина", "x": 35, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 95}, {"k": "bush", "type": "Лохина", "x": 38, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 96}, {"k": "bush", "type": "Лохина", "x": 41, "y": 68.5, "r": 0.8, "label": "Лохина", "id": 97}, {"k": "bush", "type": "Ожина", "x": 44, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 98}, {"k": "bush", "type": "Ожина", "x": 47, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 99}, {"k": "bush", "type": "Ожина", "x": 50, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 100}, {"k": "bush", "type": "Ожина", "x": 53, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 101}, {"k": "zone", "label": "Лавандова полянка", "x": 118.5, "y": 63, "w": 30, "h": 34, "color": "#b9a3d9", "lav": true, "id": 102}, {"k": "fence", "label": "Огорожа пасовища", "style": "Дерев'яний паркан", "pts": [[1, 1], [60, 1], [60, 64], [1, 64], [1, 1]], "id": 103}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 1], [30.5, 30.5]], "id": 104}, {"k": "fence", "label": "Перегородка для ротації", "style": "Перегородка", "pts": [[30.5, 34.5], [30.5, 64]], "id": 105}, {"k": "gate", "label": "Хвіртка", "x": 30.5, "y": 32.5, "rot": 90, "w": 3, "id": 106}, {"k": "gate", "label": "Хвіртка", "x": 60, "y": 22, "rot": 90, "w": 3, "id": 107}, {"k": "hive", "label": "Вулик 11", "x": 31.5, "y": 88.8, "id": 108}, {"k": "hive", "label": "Вулик 12", "x": 39, "y": 88.8, "id": 109}, {"k": "hive", "label": "Вулик 13", "x": 46.5, "y": 88.8, "id": 110}, {"k": "hive", "label": "Вулик 14", "x": 54, "y": 88.8, "id": 111}, {"k": "hive", "label": "Вулик 15", "x": 61.5, "y": 88.8, "id": 112}, {"k": "bush", "type": "Ожина", "x": 56, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 113}, {"k": "bush", "type": "Ожина", "x": 59, "y": 68.5, "r": 0.9, "label": "Ожина", "id": 114}, {"k": "tree", "type": "Хурма", "x": 57.75, "y": 93, "r": 2.5, "label": "Хурма", "id": 115}, {"k": "tree", "type": "Хурма", "x": 50.25, "y": 93, "r": 2.5, "label": "Хурма", "id": 116}, {"k": "zone", "label": "Парковка + причіп", "x": 86, "y": 21, "w": 14, "h": 13, "color": "#d4c9b2", "id": 117}, {"k": "bld", "label": "Навіс для трактора й причепа", "x": 87.5, "y": 35.5, "w": 7, "h": 6, "color": "#bfa27a", "id": 118}, {"k": "bld", "label": "Навіс: сіно й солома", "x": 105.5, "y": 22.5, "w": 6, "h": 4, "color": "#d8b86a", "id": 119}, {"k": "bld", "label": "Резервуар для води ~90 м³", "x": 120.5, "y": 22.5, "w": 8, "h": 5, "color": "#5fb0cf", "id": 120}, {"k": "tree", "type": "Мигдаль", "x": 107.5, "y": 34, "r": 2.8, "label": "Мигдаль", "id": 123}, {"k": "tree", "type": "Фісташка", "x": 116.5, "y": 34.5, "r": 2.5, "label": "Фісташка", "id": 124}, {"k": "tree", "type": "Мигдаль", "x": 125.5, "y": 34.5, "r": 2.8, "label": "Мигдаль", "id": 125}, {"k": "tree", "type": "Фісташка", "x": 134.5, "y": 35.5, "r": 2.5, "label": "Фісташка", "id": 126}, {"k": "tree", "type": "Мигдаль", "x": 143.5, "y": 36, "r": 2.8, "label": "Мигдаль", "id": 127}, {"k": "tree", "type": "Фісташка", "x": 108, "y": 43, "r": 2.5, "label": "Фісташка", "id": 128}, {"k": "tree", "type": "Мигдаль", "x": 117, "y": 43, "r": 2.8, "label": "Мигдаль", "id": 129}, {"k": "tree", "type": "Фісташка", "x": 125.5, "y": 43.5, "r": 2.5, "label": "Фісташка", "id": 130}, {"k": "tree", "type": "Мигдаль", "x": 135, "y": 44, "r": 2.8, "label": "Мигдаль", "id": 131}, {"k": "tree", "type": "Фісташка", "x": 143.5, "y": 45, "r": 2.5, "label": "Фісташка", "id": 132}, {"k": "tree", "type": "Мигдаль", "x": 143.5, "y": 56.5, "r": 2.8, "label": "Мигдаль", "id": 133}, {"k": "tree", "type": "Фісташка", "x": 142, "y": 26, "r": 2.5, "label": "Фісташка", "id": 134}, {"k": "fount", "label": "Фонтан біля в'їзду до тераси", "x": 81, "y": 61, "r": 2, "id": 135}, {"k": "fount", "label": "Старий фонтан-рукомийник", "x": 66, "y": 84.5, "r": 0.8, "id": 136}, {"k": "bld", "label": "Курник", "x": 62.5, "y": 27.5, "w": 5, "h": 4, "color": "#d9a35c", "id": 138}, {"k": "zone", "label": "Куточок у саду: столик", "x": 63.5, "y": 83.0, "w": 5, "h": 4, "color": "#e3d6b4", "id": 139}];
+
+/* ---------- renderer ---------- */
+const renderer=new R.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=R.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=R.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new R.Scene();
+const camera=new R.PerspectiveCamera(50,innerWidth/innerHeight,.1,6000);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2-.03;controls.minDistance=1;controls.maxDistance=700;
+
+/* ---------- seeded random ---------- */
+let seed=12345;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a)};
+
+/* ---------- terrain: parcel is a clean slope down to the sea (north) ---------- */
+const SL=.12;// 12% slope toward the sea
+const P2W=(x,y)=>[x-75,y-50];
+function noise(x,z){return Math.sin(x*.045)*Math.cos(z*.05)*2.2+Math.sin(x*.11+z*.07)*.9+Math.sin(x*.017-z*.021)*4}
+function H(x,z){
+  const base=30-SL*z;
+  const dx=Math.max(0,Math.abs(x)-77),dz=Math.max(0,-52-z,z-52),d=Math.hypot(dx,dz);
+  if(d===0)return base;
+  let h=base+noise(x,z)*Math.min(1,d/25);
+  if(z>52)h-=(z-52)*.13;
+  if(z<-52)h+=(-z-52)*.32+Math.max(0,-z-140)*.5*(.7+.3*Math.sin(x*.01));
+  return Math.max(-12,h);
+}
+
+/* ---------- canvas textures ---------- */
+function tex(w,h,draw,rep=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=R.SRGBColorSpace;t.anisotropy=8;return t}
+function speck(g,w,h,n,cols,a,s){for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.globalAlpha=Math.random()*a;g.beginPath();g.arc(Math.random()*w,Math.random()*h,Math.random()*s+.5,0,7);g.fill()}g.globalAlpha=1}
+const T={
+  plaster:tex(512,512,(g,w,h)=>{g.fillStyle='#dcaa58';g.fillRect(0,0,w,h);speck(g,w,h,900,['#c8913c','#ecc277','#b88540','#f0cf8a'],.18,40);speck(g,w,h,4000,['#9a7035','#fff0c0'],.12,1.5)},.25),
+  stone:tex(512,512,(g,w,h)=>{g.fillStyle='#b9a888';g.fillRect(0,0,w,h);for(let y=0;y<10;y++){let x=-Math.random()*60;while(x<w){const bw=30+Math.random()*60;g.fillStyle=['#c9b896','#d6c7a6','#a99878','#bfae8c','#cdbb98'][Math.random()*5|0];g.fillRect(x+2,y*52+2,bw-4,48);x+=bw}}speck(g,w,h,3000,['#6d5d45','#fff'],.15,1.5)},.25),
+  roof:tex(256,256,(g,w,h)=>{g.fillStyle='#7e3418';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const c=['#b8552c','#a84a26','#c4643a','#9c4424','#b0603a'][Math.random()*5|0];const gr=g.createLinearGradient(x*32,0,x*32+32,0);gr.addColorStop(0,'#6e2c15');gr.addColorStop(.5,c);gr.addColorStop(1,'#6e2c15');g.fillStyle=gr;g.fillRect(x*32+1,y*32,30,30)}},.5),
+  paving:tex(256,256,(g,w,h)=>{g.fillStyle='#9a8462';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=['#c4a77c','#b8996e','#c9ad84','#b08f64'][Math.random()*4|0];g.fillRect(x*64+2,y*64+2,60,60)}speck(g,w,h,800,['#8a7a5a'],.15,1)},.4),
+  cobble:tex(256,256,(g,w,h)=>{g.fillStyle='#8a7354';g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=['#d2b88e','#c4a77c','#dcc39a','#b8996e','#cbb08a'][Math.random()*5|0];g.beginPath();g.ellipse(x*16+8+(y%2)*4,y*16+8,7,6.5,0,0,7);g.fill()}},.5),
+  gravel:tex(256,256,(g,w,h)=>{g.fillStyle='#bfae8a';g.fillRect(0,0,w,h);speck(g,w,h,5000,['#8a7a5a','#e6dcc4','#a8977a','#d2c4a4'],.7,1.6)},.25),
+  soil:tex(256,256,(g,w,h)=>{g.fillStyle='#9a7a52';g.fillRect(0,0,w,h);speck(g,w,h,4000,['#7a5c3a','#b89468','#6a7a3a'],.5,2)},.2),
+  grass:tex(256,256,(g,w,h)=>{g.fillStyle='#8f9a4e';g.fillRect(0,0,w,h);speck(g,w,h,6000,['#a7a95a','#6f8038','#b8a860','#7e8f40'],.6,2)},.15),
+  wood:tex(128,128,(g,w,h)=>{g.fillStyle='#7a5530';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle=Math.random()<.5?'#6a4628':'#8a6038';g.fillRect(0,y,w,2)}},1),
+  shutter:tex(64,64,(g,w,h)=>{g.fillStyle='#3d6b4f';g.fillRect(0,0,w,h);g.fillStyle='#2b4f39';for(let y=0;y<h;y+=6)g.fillRect(0,y,w,2)},1),
+  solar:tex(128,128,(g,w,h)=>{g.fillStyle='#1b2a44';g.fillRect(0,0,w,h);g.strokeStyle='#8a9ab8';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,h);g.stroke();g.beginPath();g.moveTo(0,i*32);g.lineTo(w,i*32);g.stroke()}},1),
+  hedge:tex(128,128,(g,w,h)=>{g.fillStyle='#4f6a2a';g.fillRect(0,0,w,h);speck(g,w,h,1500,['#6b8a3a','#3a5220','#7e9a48'],.8,4)},1)
+};
+const M=o=>new R.MeshStandardMaterial(o);
+const mat={
+  plaster:M({map:T.plaster,roughness:.95}),stone:M({map:T.stone,roughness:1}),roof:M({map:T.roof,roughness:.8}),
+  paving:M({map:T.paving,roughness:.9}),gravel:M({map:T.gravel,roughness:1}),soil:M({map:T.soil,roughness:1}),grass:M({map:T.grass,roughness:1}),
+  wood:M({map:T.wood,roughness:.8}),dark:M({color:0x2a2a28,roughness:.4}),glass:M({color:0x1d2a33,roughness:.08,metalness:.3}),
+  shutter:M({map:T.shutter,roughness:.7}),white:M({color:0xf1ece0,roughness:.7}),iron:M({color:0x1c1c1c,roughness:.5,metalness:.6}),
+  solar:M({map:T.solar,roughness:.25,metalness:.5}),water:new R.MeshPhysicalMaterial({color:0x2fb3d4,roughness:.04,clearcoat:1,transparent:true,opacity:.88}),
+  hedge:M({map:T.hedge,roughness:1}),trunk:M({color:0x5a4632,roughness:1}),hay:M({color:0xd8b860,roughness:1}),
+  leaf:M({color:0xffffff,roughness:.85}),fruit:M({color:0xffffff,roughness:.45}),lav:M({color:0xffffff,roughness:.9}),
+  wool:M({color:0xf0ebe0,roughness:1}),car:M({color:0xb8302a,roughness:.35,metalness:.3}),terracotta:M({color:0xb35a32,roughness:.9}),cobble:M({map:T.cobble,roughness:1})
+};
+
+/* ---------- static world: terrain, sky, sea ---------- */
+{
+  const g=new R.PlaneGeometry(1600,1400,320,280);g.rotateX(-Math.PI/2);g.translate(0,0,-150);
+  const p=g.attributes.position,col=[],c=new R.Color();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);
+    const n=Math.sin(x*.3)*Math.cos(z*.27)*.5+.5,inParcel=Math.abs(x)<75&&Math.abs(z)<50;
+    if(y<1.5)c.set(0xd8c69a);else if(y>110)c.set(0x8d8270).lerp(new R.Color(0x9c9078),n);
+    else if(inParcel)c.set(0xa89a5a).lerp(new R.Color(0x8a9448),n*.6);
+    else c.set(0xb39a58).lerp(new R.Color(0x6f7f3e),n*.85);
+    col.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new R.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const t=new R.Mesh(g,M({vertexColors:true,roughness:1}));t.receiveShadow=true;scene.add(t);
+}
+const sky=new Sky();sky.scale.setScalar(10000);scene.add(sky);
+const skyScene=new R.Scene(),sky2=new Sky();sky2.scale.setScalar(10000);skyScene.add(sky2);
+for(const s of[sky,sky2]){const u=s.material.uniforms;u.turbidity.value=2.2;u.rayleigh.value=1.9;u.mieCoefficient.value=.004;u.mieDirectionalG.value=.82}
+const pmrem=new R.PMREMGenerator(renderer);let envRT;
+function waterNormals(){const N=256,d=new Uint8Array(N*N*4),W=[];for(let k=0;k<14;k++)W.push([((Math.random()*12|0)-6)||1,((Math.random()*12|0)-6)||2,(.3+Math.random()*.7)/(k+1),Math.random()*6.28]);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let dx=0,dy=0;for(const[a,b,amp,ph]of W){const c=Math.cos(2*Math.PI*(a*i+b*j)/N+ph)*amp;dx+=c*a;dy+=c*b}
+    const v=new R.Vector3(-dx*.35,-dy*.35,1).normalize(),o=(j*N+i)*4;d[o]=(v.x*.5+.5)*255;d[o+1]=(v.y*.5+.5)*255;d[o+2]=(v.z*.5+.5)*255;d[o+3]=255}
+  const t=new R.DataTexture(d,N,N);t.wrapS=t.wrapT=R.RepeatWrapping;t.needsUpdate=true;return t}
+const water=new Water(new R.PlaneGeometry(8000,8000),{textureWidth:512,textureHeight:512,waterNormals:waterNormals(),sunDirection:new R.Vector3(),sunColor:0xffffff,waterColor:0x0b6a92,distortionScale:3.2,fog:false});
+water.rotation.x=-Math.PI/2;scene.add(water);
+const sun=new R.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:1,far:700});sun.shadow.bias=-.0003;sun.shadow.normalBias=.05;
+sun.target.position.set(0,30,0);scene.add(sun,sun.target);
+const hemi=new R.HemisphereLight(0xbfd8ff,0x8a6a40,.3);scene.add(hemi);
+const sunDir=new R.Vector3(),lamps=[];
+function setTime(t,env=true){
+  const a=Math.PI*(t-6)/14.5,el=Math.max(-.05,Math.sin(a))*68;
+  // north coast: sea is +z (north); sun rises east (+x), passes south (-z), sets west (-x)
+  sunDir.set(Math.cos(a),Math.tan(R.MathUtils.degToRad(Math.max(el,.5))),-Math.sin(a)*.9).normalize();
+  for(const s of[sky,sky2])s.material.uniforms.sunPosition.value.copy(sunDir);
+  water.material.uniforms.sunDirection.value.copy(sunDir);
+  sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
+  const k=R.MathUtils.smoothstep(el,0,22);sun.color.setRGB(1,.5+.47*k,.28+.68*k);sun.intensity=.15+2.9*k;
+  renderer.toneMappingExposure=.3+.26*k;
+  const night=Math.max(0,1-el/10);lamps.forEach(l=>l.intensity=night*30);
+  document.getElementById('todL').textContent=`${Math.floor(t)}:${String(Math.round((t%1)*60)).padStart(2,'0')}`;
+  if(env){envRT?.dispose();envRT=pmrem.fromScene(skyScene);scene.environment=envRT.texture}
+}
+/* ---------- farm from plan ---------- */
+let farm=null;const animals=[],fountainsW=[];
+const add=(m,p,cast=true)=>{m.castShadow=cast;m.receiveShadow=true;p.add(m);return m};
+const box=(w,h,d,m,x,y,z,p,cast=true)=>{const o=add(new R.Mesh(new R.BoxGeometry(w,h,d),m),p,cast);o.position.set(x,y,z);return o};
+function patch(x0,z0,w,d,m,p,lift=.04,rep=1){
+  const g=new R.PlaneGeometry(w,d,Math.max(1,Math.ceil(w/6)),Math.max(1,Math.ceil(d/6)));g.rotateX(-Math.PI/2);
+  const ps=g.attributes.position;for(let i=0;i<ps.count;i++){const X=ps.getX(i)+x0+w/2,Z=ps.getZ(i)+z0+d/2;ps.setXYZ(i,X,H(X,Z)+lift,Z)}
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/4*rep,uv.getY(i)*d/4*rep);
+  g.computeVertexNormals();return add(new R.Mesh(g,m),p,false)}
+function gable(w,d,rh,mWall,mRoof,over=.5){const s=new R.Shape();s.moveTo(-d/2-over,0);s.lineTo(d/2+over,0);s.lineTo(0,rh);s.lineTo(-d/2-over,0);
+  const g=new R.ExtrudeGeometry(s,{depth:w+over*2,bevelEnabled:false});g.translate(0,0,-(w+over*2)/2);g.rotateY(Math.PI/2);return new R.Mesh(g,[mWall,mRoof])}
+function window_(p,x,y,z,w,h,face,shut=true){ // face: unit along normal sign on z (1) or x (2)
+  const o=new R.Group();o.position.set(x,y,z);if(face==='x+')o.rotation.y=Math.PI/2;if(face==='x-')o.rotation.y=-Math.PI/2;if(face==='z-')o.rotation.y=Math.PI;p.add(o);
+  box(w,h,.1,mat.glass,0,0,.02,o,false);box(w+.2,.1,.25,mat.white,0,-h/2-.05,.1,o);
+  if(shut)for(const s of[-1,1]){const b=box(w/2,h,.05,mat.shutter,s*(w*.75+.08),0,.12,o);b.rotation.y=s*-.25}
+  return o}
+// building on a levelled base: returns group positioned at highest ground corner
+function siteGroup(o,p){const[x,z]=P2W(o.x,o.y);const cx=x+o.w/2,cz=z+o.h/2;
+  const ys=[H(x,z),H(x+o.w,z),H(x,z+o.h),H(x+o.w,z+o.h)],top=Math.max(...ys),low=Math.min(...ys);
+  const g=new R.Group();g.position.set(cx,top,cz);p.add(g);
+  if(top-low>.15)box(o.w+.6,top-low+.6,o.h+.6,mat.stone,0,-(top-low+.6)/2+.02,0,g);
+  return g}
+function house(o,p){const g=siteGroup(o,p),W=o.w,D=o.h,F=3.3,fl=2,HH=fl*F,X=v=>-W/2+v*W/18,Z=v=>-D/2+v*D/11;
+  for(let f=0;f<fl;f++){box(W,F,D,mat.plaster,0,f*F+F/2,0,g);box(W+.25,.18,D+.25,mat.stone,0,f*F+F,0,g)}
+  box(W+.3,.5,D+.3,mat.stone,0,.25,0,g);
+  // windows: sea side (+z) and back (-z), sides
+  const nx=6;for(let f=0;f<fl;f++)for(let i=0;i<nx;i++){const x=-W/2+(i+.5)*W/nx,y=f*F+(f?1.8:1.6);
+    if(!(f===0&&i>=4))window_(g,x,y,D/2+.01,1.1,f?1.5:1.7,'z+');if(!(f===0&&i<=1))window_(g,x,y,-D/2-.01,1,1.3,'z-')}
+  for(let f=0;f<fl;f++)for(const s of[-1,1])for(const zz of[-D/4,D/4])window_(g,s*(W/2+.01),f*F+1.7,zz,1,1.4,s>0?'x+':'x-');
+  // living room arched glass doors to the sea
+  for(const xx of[X(14.2),X(16.6)]){box(1.6,2.6,.1,mat.glass,xx,1.3,D/2+.03,g,false);box(2,.35,.2,mat.stone,xx,2.78,D/2+.08,g);box(1.9,.15,.3,mat.white,xx,.05,D/2+.15,g)}
+  // main entrance (south) in a stone arch + garage door
+  box(1.5,2.5,.12,mat.wood,X(6),1.25,-D/2-.03,g);box(2.1,2.9,.15,mat.stone,X(6),1.45,-D/2-.01,g);box(3,2.4,.1,M({color:0x6a5a48,roughness:.6}),X(2),1.2,-D/2-.04,g);
+  // balconies over the sea (master + library)
+  for(const xx of[X(10.7),X(6)]){box(3.2,.15,1.2,mat.white,xx,F+.05,D/2+.6,g);for(let i=0;i<=16;i++)box(.03,1,.03,mat.iron,xx-1.55+i*.194,F+.6,D/2+1.15,g);box(3.2,.05,.05,mat.iron,xx,F+1.1,D/2+1.15,g)}
+  const lamp=new R.PointLight(0xffb36b,0,18,1.6);lamp.position.set(X(6),2.9,-D/2-1);g.add(lamp);lamps.push(lamp);
+  // ---- roof terrace ----
+  const RY=HH+.18;box(W-.4,.06,D-.4,mat.terracotta,0,RY+.03,0,g,false);
+  for(const[x,z,w,d]of[[0,D/2-.15,W,.3],[0,-D/2+.15,W,.3],[W/2-.15,0,.3,D],[-W/2+.15,0,.3,D]])box(w,1.1,d,mat.plaster,x,RY+.55,z,g);
+  // stair head + store
+  box(X(8)-X(4),2.6,Z(8)-Z(0),mat.plaster,(X(4)+X(8))/2,RY+1.3,(Z(0)+Z(8))/2,g);box(X(8)-X(4)+.3,.15,Z(8)-Z(0)+.3,mat.stone,(X(4)+X(8))/2,RY+2.65,(Z(0)+Z(8))/2,g);
+  box(1,2.1,.1,mat.wood,(X(4)+X(8))/2,RY+1.05,Z(8)+.02,g);
+  // solar panels on the stair-head roof
+  const sp=box(X(8)-X(4)-.4,.06,Z(8)-Z(0)-.6,mat.solar,(X(4)+X(8))/2,RY+2.95,(Z(0)+Z(8))/2,g);sp.rotation.x=-.25;
+  // pool (raised edge) with view to the sea
+  const pw=X(17)-X(10),pd=Z(10)-Z(7),pcx=(X(10)+X(17))/2,pcz=(Z(7)+Z(10))/2;
+  for(const[x,z,w,d]of[[pcx,pcz-pd/2-.15,pw+.6,.3],[pcx,pcz+pd/2+.15,pw+.6,.3],[pcx-pw/2-.15,pcz,.3,pd],[pcx+pw/2+.15,pcz,.3,pd]])box(w,.45,d,mat.white,x,RY+.25,z,g);
+  box(pw,.05,pd,mat.water,pcx,RY+.4,pcz,g,false);const pl=new R.PointLight(0x5fe0ff,1.5,7);pl.position.set(pcx,RY+.6,pcz);g.add(pl);
+  // loungers
+  for(let i=0;i<4;i++){const L=new R.Group();L.position.set(X(10.3)+i*1.9,RY+.06,Z(5));g.add(L);box(.7,.12,1.9,M({color:0x9a6a40,roughness:.7}),0,.32,0,L);const bk=box(.7,.08,.7,M({color:0x9a6a40,roughness:.7}),0,.55,-.8,L);bk.rotation.x=.6;box(.66,.06,1.85,mat.white,0,.41,0,L,false)}
+  // dining table for 6 under a sail
+  const tg=new R.Group();tg.position.set((X(.5)+X(4))/2,RY+.06,(Z(4.5)+Z(10.5))/2);g.add(tg);box(1,.07,2.2,mat.wood,0,.76,0,tg);for(const z of[-.9,.9])box(.8,.73,.1,mat.wood,0,.37,z,tg);
+  for(const s of[-1,1])for(const z of[-.7,0,.7]){const c=box(.45,.45,.45,M({color:0xcaa46a,roughness:1}),s*.8,.23,z,tg);c.scale.y=1}
+  const sail=new R.BufferGeometry();sail.setAttribute('position',new R.Float32BufferAttribute([X(.4),RY+3.2,Z(3.8),X(11),RY+2.9,Z(3.4),X(4.5),RY+2.6,Z(10.8)],3));sail.computeVertexNormals();
+  add(new R.Mesh(sail,M({color:0xf4efe4,roughness:1,side:R.DoubleSide})),g);
+  for(const[x,z,h]of[[X(.4),Z(3.8),3.2],[X(11),Z(3.4),2.9],[X(4.5),Z(10.8),2.6]])box(.08,h,.08,mat.iron,x,RY+h/2,z,g);
+  // BBQ with chimney
+  box(X(4)-X(.5),.95,1.1,mat.stone,(X(.5)+X(4))/2,RY+.5,Z(1.2),g);box(1.1,1.8,.8,mat.stone,X(1.3),RY+1.8,Z(1.2),g);box(.4,1,.4,mat.stone,X(1.3),RY+3.1,Z(1.2),g);
+  // potted olives and lemons on the roof
+  const pots=[[X(9),Z(1)],[X(17.3),Z(1)],[X(17.3),Z(10.4)],[X(9),Z(10.4)],[X(.8),Z(10.4)]];
+  pots.forEach(([x,z])=>{add(new R.Mesh(new R.CylinderGeometry(.35,.27,.6,12),mat.terracotta),g).position.set(x,RY+.33,z);const c=add(new R.Mesh(new R.IcosahedronGeometry(.55,1),M({color:0x6a8a3a,roughness:.9})),g);c.position.set(x,RY+1.25,z)});
+  // bougainvillea on the west wall
+  const bg=new R.InstancedMesh(new R.IcosahedronGeometry(.32,0),M({color:0xc2187a,roughness:.8}),90),d=new R.Object3D();
+  for(let i=0;i<90;i++){const t=i/90;d.position.set(-W/2-.25,t*(HH+1)+rnd(-.2,.2),D/2-1.5-Math.sin(t*3)*1.2+rnd(-.5,.5));d.scale.setScalar(rnd(.6,1.4));d.updateMatrix();bg.setMatrixAt(i,d.matrix)}bg.castShadow=true;g.add(bg);
+}
+function tractorShed(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;for(const x of[-W/2+.15,W/2-.15])for(const z of[-D/2+.15,D/2-.15])box(.22,3.4,.22,mat.wood,x,1.7,z,g);
+  box(W,3.4,.2,mat.stone,0,1.7,-D/2+.1,g);const r=box(W+.6,.12,D+.8,mat.roof,0,3.5,0,g);r.rotation.x=.08;
+  const sp=box(W*.85,.06,D*.8,mat.solar,0,3.62,0,g);sp.rotation.x=.08;
+  const t=new R.Group();t.position.set(-W/4,0,0);g.add(t);box(1.1,.9,2,M({color:0x2f6a3a,roughness:.5}),0,1,0,t);box(.9,.8,.8,M({color:0x2f6a3a,roughness:.5}),0,1.8,-.4,t);
+  for(const[x,z,r]of[[-.6,.7,.55],[.6,.7,.55],[-.55,-.7,.35],[.55,-.7,.35]]){const w=add(new R.Mesh(new R.CylinderGeometry(r,r,.3,14),mat.dark),t);w.rotation.z=Math.PI/2;w.position.set(x,r,z)}
+}
+function barn(o,p){const g=siteGroup(o,p),W=o.w,D=o.h,F=4.2;box(W,F,D,mat.stone,0,F/2,0,g);
+  const rh=2.4,r=add(gable(W,D,rh,mat.stone,mat.roof),g);r.position.y=F;
+  const sl=Math.atan2(rh,D/2+.5),sp=new R.Mesh(new R.BoxGeometry(W*.8,.06,D/2*.75),mat.solar);sp.position.set(0,F+rh*.5+.12,-D/4-.1);sp.rotation.x=-sl;add(sp,g);
+  box(3,3.2,.15,mat.wood,-W/4,1.6,D/2+.02,g);box(1.4,2.3,.15,mat.wood,W/4,1.15,D/2+.02,g);
+  box(2.4,2.2,.15,mat.wood,W/2+.02,1.1,0,g).rotation.y=Math.PI/2;
+  for(const x of[-W/3,0,W/3])window_(g,x,3,-D/2-.01,.8,.6,'z-',false);
+  // barrels by the door
+  for(let i=0;i<3;i++){const b=add(new R.Mesh(new R.CylinderGeometry(.35,.35,.9,14),mat.wood),g);b.position.set(-W/4+2+i*.8,.45,D/2+.6)}
+}
+function garage(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;box(W,3,D,mat.plaster,0,1.5,0,g);box(W+.4,.25,D+.4,mat.roof,0,3.1,0,g);box(W*.7,2.3,.1,M({color:0x6a7a6a,roughness:.6}),0,1.15,D/2+.03,g)}
+function shed(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;for(const x of[-W/2+.15,W/2-.15])for(const z of[-D/2+.15,D/2-.15])box(.2,3.2,.2,mat.wood,x,1.6,z,g);
+  const r=box(W+.6,.12,D+.8,mat.roof,0,3.3,0,g);r.rotation.x=.08;
+  for(let i=0;i<Math.floor(W/1.1);i++)for(let j=0;j<3;j++)for(let k=0;k<Math.floor(D/.9);k++)box(1,.4,.5,mat.hay,-W/2+.7+i*1.05,.2+j*.42,-D/2+.6+k*.85,g)}
+function reservoir(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;
+  for(const[x,z,w,d]of[[0,D/2,W+.6,.3],[0,-D/2,W+.6,.3],[W/2,0,.3,D],[-W/2,0,.3,D]])box(w,.9,d,mat.stone,x,.45,z,g);
+  box(W,.05,D,mat.water,0,.6,0,g,false)}
+function pool(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;box(W,.04,D,mat.water,0,.03,0,g,false);
+  for(const[x,z,w,d]of[[0,D/2+.2,W+.8,.4],[0,-D/2-.2,W+.8,.4],[W/2+.2,0,.4,D],[-W/2-.2,0,.4,D]])box(w,.08,d,mat.white,0,.05,0,g).position.set(x,.05,z);
+  for(let i=0;i<3;i++){const L=new R.Group();L.position.set(-W/2+2+i*2.3,0,-D/2-1.8);g.add(L);box(.7,.12,1.9,mat.white,0,.35,0,L);box(.66,.06,1.85,M({color:0x2f5b8a,roughness:1}),0,.44,0,L,false)}
+  const u=new R.Group();u.position.set(W/2+1.5,0,-D/2-1.8);g.add(u);add(new R.Mesh(new R.CylinderGeometry(.04,.04,2.6),mat.white),u).position.y=1.3;add(new R.Mesh(new R.ConeGeometry(1.7,.6,12,1,true),M({color:0xf1e6cc,side:R.DoubleSide,roughness:1})),u).position.y=2.5}
+function kitchen(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;
+  box(W,2.8,.3,mat.stone,0,1.4,-D/2+.15,g);for(const s of[-1,1])box(.3,2.8,D,mat.stone,s*(W/2-.15),1.4,0,g);
+  box(W+.5,.2,D+.5,mat.roof,0,2.9,0,g);box(W-.6,.9,.7,mat.white,0,.45,-D/2+.65,g);
+  const oven=add(new R.Mesh(new R.SphereGeometry(.9,16,10,0,Math.PI*2,0,Math.PI/2),mat.terracotta),g);oven.position.set(W/2-1.2,.95,-D/2+1.1);box(1.9,.95,1.9,mat.stone,W/2-1.2,.47,-D/2+1.1,g);
+  box(.5,1.5,.5,mat.stone,W/2-1.2,3.4,-D/2+.6,g);
+  const lamp=new R.PointLight(0xffa860,0,12,1.6);lamp.position.set(0,2.4,0);g.add(lamp);lamps.push(lamp)}
+function coop(o,p){const g=siteGroup(o,p),W=o.w,D=o.h;box(W,.6,D,mat.stone,0,.3,0,g);box(W,1.8,D,mat.wood,0,1.5,0,g);
+  const r=add(gable(W,D,1,mat.wood,mat.roof,.3),g);r.position.y=2.4;box(.6,.8,.05,mat.dark,0,1.1,D/2+.03,g);
+  const ramp=box(.6,.05,1.4,mat.wood,0,.45,D/2+.6,g);ramp.rotation.x=.5}
+function generic(o,p){const g=siteGroup(o,p);box(o.w,3,o.h,mat.plaster,0,1.5,0,g);const r=add(gable(o.w,o.h,1.6,mat.plaster,mat.roof),g);r.position.y=3}
+function pergola(x0,z0,w,d,p,table){
+  const y0=H(x0+w/2,z0+d/2),g=new R.Group();g.position.set(x0+w/2,y0,z0+d/2);p.add(g);
+  for(const x of[-w/2+.2,w/2-.2])for(const z of[-d/2+.2,d/2-.2])box(.22,2.7,.22,mat.white,x,1.35,z,g);
+  for(let i=0;i<=Math.floor(w/1.2);i++)box(.1,.14,d+.4,mat.wood,-w/2+i*w/Math.floor(w/1.2),2.78,0,g);
+  const n=Math.floor(w*d*1.4),vm=new R.InstancedMesh(new R.IcosahedronGeometry(.42,0),M({color:0x557a2c,roughness:.9}),n),dd=new R.Object3D();
+  for(let i=0;i<n;i++){dd.position.set(rnd(-w/2,w/2),rnd(2.8,3.1),rnd(-d/2,d/2));dd.scale.setScalar(rnd(.6,1.2));dd.rotation.set(rnd(0,3),rnd(0,3),0);dd.updateMatrix();vm.setMatrixAt(i,dd.matrix)}vm.castShadow=true;g.add(vm);
+  if(table){const L=Math.min(w-1.6,4.2);box(L,.07,1,mat.wood,0,.76,0,g);for(const x of[-L/2+.2,L/2-.2])box(.1,.73,.8,mat.wood,x,.37,0,g);for(const z of[-.75,.75])box(L,.06,.35,mat.wood,0,.45,z,g)}
+}
+const TREES={'Олива':{c:0x7f8c5a,fr:0x2a2a20,sh:'olive'},'Лимон':{c:0x3f6b2a,fr:0xf2d43a},'Апельсин':{c:0x3a6428,fr:0xf2901e},'Мандарин':{c:0x3d6a2a,fr:0xf5a03a},'Груша':{c:0x6a8a36,fr:0xc8cc6a},'Яблуня':{c:0x5e8434,fr:0xd0382e},'Слива':{c:0x5a7a34,fr:0x5a2a7a},'Вишня':{c:0x5a8030,fr:0xa8142a},'Черешня':{c:0x557a2e,fr:0x8a0c22},'Абрикос':{c:0x6a8a3a,fr:0xf0a038},'Персик':{c:0x62863a,fr:0xf08060},'Інжир':{c:0x4e7a2c,fr:0x5a3a4a},'Гранат':{c:0x4a7a2a,fr:0xb0202a},'Мигдаль':{c:0x8aa060,fr:0x9a8a5a},'Шовковиця':{c:0x4e7a2c,fr:0x2a1030},'Рожкове дерево':{c:0x3e5a22,fr:0x4a2a1a},'Хурма':{c:0x5a7a30,fr:0xf07818},'Мушмула':{c:0x3e6a2a,fr:0xf0a030},'Айва':{c:0x6a8a3a,fr:0xe8cc40},'Фісташка':{c:0x7a9050,fr:0xd8a0a0},'Пальма':{c:0x8aa040,fr:0x8a6020},'Кипарис':{c:0x4a6a36,sh:'cyp'}};
+/* ---------- procedural tree models ---------- */
+const KIND={'Олива':'olive','Лимон':'citrus','Апельсин':'citrus','Мандарин':'citrus','Мушмула':'citrus','Кипарис':'cyp','Мигдаль':'spread','Фісташка':'spread','Рожкове дерево':'spread','Шовковиця':'spread','Інжир':'spread'};
+const TYPR={olive:3,citrus:2,fruit:2.5,spread:2.8,cyp:.9};
+function blobGeo(detail,blobs,dark=.5){const parts=[];let ymin=1e9,ymax=-1e9;for(const b of blobs){ymin=Math.min(ymin,b[1]-b[3]);ymax=Math.max(ymax,b[1]+b[3])}
+  for(const[x,y,z,s,sy=1]of blobs){const g=new R.IcosahedronGeometry(1,detail);const ps=g.attributes.position,col=[];
+    for(let i=0;i<ps.count;i++){const v=new R.Vector3().fromBufferAttribute(ps,i);const n=1+Math.sin(v.x*6.1+x)*Math.cos(v.z*5.3+z)*.1+Math.sin(v.y*7+y)*.07;
+      ps.setXYZ(i,x+v.x*s*n,y+v.y*s*sy*n,z+v.z*s*n);const h=(y+v.y*s*sy-ymin)/(ymax-ymin||1),k=dark+(1-dark)*Math.min(1,h*1.1)+(Math.random()-.5)*.08;col.push(k,k*1.02,k*.95)}
+    g.setAttribute('color',new R.Float32BufferAttribute(col,3));g.computeVertexNormals();parts.push(g)}
+  return mergeGeometries(parts)}
+function limbGeo(limbs){const parts=[];for(const[x0,y0,z0,x1,y1,z1,r0,r1]of limbs){const a=new R.Vector3(x0,y0,z0),b=new R.Vector3(x1,y1,z1),L=a.distanceTo(b);
+  const g=new R.CylinderGeometry(r1,r0,L,7,1);g.translate(0,L/2,0);const q=new R.Quaternion().setFromUnitVectors(new R.Vector3(0,1,0),b.clone().sub(a).normalize());g.applyQuaternion(q);g.translate(x0,y0,z0);parts.push(g)}
+  return mergeGeometries(parts)}
+function treeModel(kind,variant,detail=1){seed=1000+variant*97+kind.length*13;const B=[],Lb=[];
+  if(kind==='olive'){for(let i=0;i<3;i++){const a=i*2.1+rnd(-.3,.3);Lb.push([Math.cos(a)*.12,0,Math.sin(a)*.12,Math.cos(a)*.7,1.7,Math.sin(a)*.7,.26,.14]);Lb.push([Math.cos(a)*.7,1.7,Math.sin(a)*.7,Math.cos(a)*1.4,2.6,Math.sin(a)*1.4,.14,.07])}
+    for(let i=0;i<9;i++){const a=rnd(0,6.28),d=rnd(.4,2.1);B.push([Math.cos(a)*d,rnd(2.6,3.7),Math.sin(a)*d,rnd(1.05,1.45),.72])}}
+  else if(kind==='citrus'){Lb.push([0,0,0,0,1,0,.11,.08]);for(let i=0;i<8;i++){const a=rnd(0,6.28),d=rnd(0,.75);B.push([Math.cos(a)*d,rnd(1.6,2.4),Math.sin(a)*d,rnd(.85,1.1),.9])}}
+  else if(kind==='cyp'){Lb.push([0,0,0,0,1.2,0,.14,.1]);for(let i=0;i<16;i++){const t=i/15;B.push([rnd(-.12,.12),.9+t*8.3,rnd(-.12,.12),.95*(1-t*.75)+rnd(-.05,.05),1.5])}}
+  else{const sp=kind==='spread'?1.5:1.15,th=kind==='spread'?1.3:1.2;Lb.push([0,0,0,0,th,0,.17,.13]);
+    for(let i=0;i<4;i++){const a=i*1.57+rnd(-.3,.3);Lb.push([0,th,0,Math.cos(a)*sp*.8,th+1.1,Math.sin(a)*sp*.8,.1,.05])}
+    for(let i=0;i<8;i++){const a=i*.785+rnd(-.2,.2),d=sp*rnd(.75,1);B.push([Math.cos(a)*d,th+rnd(1.3,1.9),Math.sin(a)*d,rnd(.85,1.15),.85])}
+    B.push([0,th+2.1,0,1.1,.85]);B.push([rnd(-.3,.3),th+1.4,rnd(-.3,.3),1,.8])}
+  return {crown:blobGeo(detail,B,kind==='cyp'?.72:.55),wood:limbGeo(Lb),blobs:B}}
+const MODELS={};function model(kind,v,det=1){const k=kind+v+det;return MODELS[k]||(MODELS[k]=treeModel(kind,v,det))}
+const leafMat=M({vertexColors:true,roughness:.85}),barkMat=M({color:0x5e4a36,roughness:1});
+const oliveBark=M({color:0x6e665a,roughness:1});
+function forest(list,p,det=1,cast=true){ // list: [x,y,z,type,r,fruitColor]
+  const groups={};for(const t of list){const kind=KIND[t[3]]||'fruit',v=Math.abs(Math.round(t[0]*7+t[2]*3))%3;(groups[kind+'|'+v]=groups[kind+'|'+v]||[]).push(t)}
+  const d=new R.Object3D(),C=new R.Color(),fruits=[];
+  for(const key in groups){const[kind,v]=key.split('|'),m=model(kind,+v,det),L=groups[key];
+    const cm=new R.InstancedMesh(m.crown,leafMat,L.length),wm=new R.InstancedMesh(m.wood,kind==='olive'?oliveBark:barkMat,L.length);
+    L.forEach(([x,y,z,type,r,fc],i)=>{const s=(r||TYPR[kind])/TYPR[kind],rot=((x*13.7+z*7.1)%6.28);d.position.set(x,y-.05,z);d.scale.setScalar(s);d.rotation.set(0,rot,0);d.updateMatrix();
+      cm.setMatrixAt(i,d.matrix);wm.setMatrixAt(i,d.matrix);const base=(TREES[type]||{c:0x5e8434}).c;cm.setColorAt(i,C.setHex(base).offsetHSL(0,0,((x*3.1+z)%1)*.04-.02));
+      if(fc&&kind!=='olive'&&kind!=='cyp'){for(let k=0;k<16;k++){const b=m.blobs[(k*5+i)%m.blobs.length],a=(k*2.4+i)%6.28,e=.4+(k%5)*.25;
+        const lx=b[0]+Math.cos(a)*Math.sin(e)*b[3],ly=b[1]+Math.cos(e)*b[3]*(b[4]||1)*.9,lz=b[2]+Math.sin(a)*Math.sin(e)*b[3];
+        const c=Math.cos(rot),sn=Math.sin(rot);fruits.push([x+(lx*c+lz*sn)*s,y+ly*s,z+(-lx*sn+lz*c)*s,fc])}}});
+    for(const mm of[cm,wm]){mm.castShadow=cast;mm.receiveShadow=true;p.add(mm)}}
+  if(fruits.length){const fm=new R.InstancedMesh(new R.SphereGeometry(.09,8,6),mat.fruit,fruits.length);fruits.forEach(([x,y,z,c],i)=>{d.position.set(x,y,z);d.scale.setScalar(1);d.rotation.set(0,0,0);d.updateMatrix();fm.setMatrixAt(i,d.matrix);fm.setColorAt(i,C.setHex(c))});fm.castShadow=true;p.add(fm)}
+}
+function neighbours(){
+  const list=[],rocks=[];seed=4242;
+  for(let i=0;i<1700;i++){const x=rnd(-520,520),z=rnd(-420,150),y=H(x,z);if(y<2||(Math.abs(x)<82&&Math.abs(z)<57))continue;const r=rnd(0,1);
+    if(r<.17)list.push([x,y,z,'Кипарис',rnd(.75,1.15)]);else if(r<.72)list.push([x,y,z,'Олива',rnd(2.2,3.3)]);else if(r<.78)list.push([x,y,z,'Рожкове дерево',rnd(2.5,3.5)]);else rocks.push([x,y,z,rnd(.5,2)])}
+  const g=new R.Group();scene.add(g);forest(list,g,0,true);
+  const d=new R.Object3D(),im=new R.InstancedMesh(new R.DodecahedronGeometry(1,0),M({color:0x9a8f7e,roughness:1,flatShading:true}),rocks.length);
+  rocks.forEach(([x,y,z,s],i)=>{d.position.set(x,y+s*.2,z);d.scale.set(s,s*.6,s*1.2);d.rotation.set(rnd(0,3),rnd(0,3),0);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=true;im.receiveShadow=true;scene.add(im);
+}
+function plants(items,p){
+  const list=items.filter(o=>o.k==='tree').map(o=>{const[x,z]=P2W(o.x,o.y);return[x,H(x,z),z,o.type,o.r,(TREES[o.type]||{}).fr]});forest(list,p,1,true);
+  const Bc={'Малина':0xc0203a,'Лохина':0x3a4a9a,'Ожина':0x231828},bs=items.filter(o=>o.k==='bush'),C=new R.Color(),d=new R.Object3D();
+  const bg=blobGeo(1,[[0,.45,0,.55,.9],[.35,.4,.1,.42,.9],[-.3,.38,-.1,.42,.9],[0,.7,.2,.38,.9]],.55);
+  const bm=new R.InstancedMesh(bg,leafMat,bs.length),bb=new R.InstancedMesh(new R.SphereGeometry(.05,6,5),mat.fruit,bs.length*14);let k=0;
+  bs.forEach((o,i)=>{const[x,z]=P2W(o.x,o.y),y=H(x,z),s=(o.r||.8)/.8;d.position.set(x,y,z);d.scale.setScalar(s*1.2);d.rotation.set(0,i,0);d.updateMatrix();bm.setMatrixAt(i,d.matrix);bm.setColorAt(i,C.setHex(0x557a2c));
+    for(let j=0;j<14;j++){const a=j*.9+i,e=.3+(j%4)*.3;d.position.set(x+Math.cos(a)*Math.sin(e)*.6*s,y+(.45+Math.cos(e)*.45)*s*1.2,z+Math.sin(a)*Math.sin(e)*.6*s);d.scale.setScalar(1);d.updateMatrix();bb.setMatrixAt(k,d.matrix);bb.setColorAt(k++,C.setHex(Bc[o.type]||0x8a2040))}});
+  for(const m of[bm,bb]){m.castShadow=true;p.add(m)}
+}
+/* ---------- grass & wildflowers ---------- */
+function grass(items,p){
+  const blocked=items.filter(o=>o.k==='bld'||(o.k==='zone'&&!/Пасовище/.test(o.label||''))).map(o=>[o.x-1,o.y-1,o.x+o.w+1,o.y+o.h+1]);
+  const pasture=items.find(o=>o.k==='zone'&&/Пасовище/.test(o.label||''));
+  const pts=[],fl=[];seed=999;
+  for(let i=0;i<16000;i++){const x=rnd(.5,149.5),y=rnd(.5,99.5);if(blocked.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]))continue;pts.push([x,y]);if(rnd()<.12)fl.push([x+rnd(-.5,.5),y+rnd(-.5,.5)])}
+  const blades=[];for(let i=0;i<5;i++){const g=new R.PlaneGeometry(.06,.5,1,2);g.translate(0,.25,0);const ps=g.attributes.position;for(let j=0;j<ps.count;j++){const yy=ps.getY(j);ps.setX(j,ps.getX(j)*(1-yy*1.6));ps.setZ(j,yy*yy*.35)}g.rotateY(i*1.256);g.translate(Math.cos(i*1.256)*.06,0,Math.sin(i*1.256)*.06);blades.push(g)}
+  const tg=mergeGeometries(blades),tm=new R.InstancedMesh(tg,M({color:0xffffff,roughness:1,side:R.DoubleSide}),pts.length),d=new R.Object3D(),C=new R.Color();
+  pts.forEach(([x,y],i)=>{const[X,Z]=P2W(x,y);d.position.set(X,H(X,Z),Z);const s=rnd(.7,1.5);d.scale.set(s,s*rnd(.7,1.3),s);d.rotation.set(0,rnd(0,6.28),0);d.updateMatrix();tm.setMatrixAt(i,d.matrix);
+    const inP=pasture&&x>pasture.x&&x<pasture.x+pasture.w&&y>pasture.y&&y<pasture.y+pasture.h;tm.setColorAt(i,C.setHex(inP?0x7f9440:0xa8a050).offsetHSL(rnd(-.02,.02),0,rnd(-.06,.06)))});
+  tm.receiveShadow=true;p.add(tm);
+  const fc=[0xd8281e,0xf4f0e0,0xf2c42a,0xc04a9a,0xf2f2ff],fm=new R.InstancedMesh(new R.SphereGeometry(.07,6,4),M({color:0xffffff,roughness:.7}),fl.length);
+  fl.forEach(([x,y],i)=>{const[X,Z]=P2W(x,y);d.position.set(X,H(X,Z)+rnd(.25,.45),Z);d.scale.set(1,.5,1);d.updateMatrix();fm.setMatrixAt(i,d.matrix);fm.setColorAt(i,C.setHex(fc[i%fc.length]))});p.add(fm);
+}
+function lavender(x0,z0,w,d,p){const sp=.9,pts=[];for(let z=z0+.5;z<z0+d;z+=sp)for(let x=x0+.5+(Math.round((z-z0)/sp)%2)*sp/2;x<x0+w;x+=sp)pts.push([x+rnd(-.1,.1),z+rnd(-.1,.1)]);
+  const g=new R.SphereGeometry(.45,10,6,0,Math.PI*2,0,Math.PI/2),m=new R.InstancedMesh(g,mat.lav,pts.length),d0=new R.Object3D(),C=new R.Color();
+  pts.forEach(([x,z],i)=>{d0.position.set(x,H(x,z)+.02,z);d0.scale.set(rnd(.85,1.15),rnd(.9,1.3),rnd(.85,1.15));d0.updateMatrix();m.setMatrixAt(i,d0.matrix);m.setColorAt(i,C.setHex(0x8a6ac0).offsetHSL(0,0,rnd(-.05,.05)))});m.castShadow=true;p.add(m)}
+function vineyard(x0,z0,w,d,p){const rows=[];for(let z=z0+1.1;z<z0+d;z+=2.2)rows.push(z);
+  const d0=new R.Object3D(),C=new R.Color(),posts=[],vines=[],wires=[];
+  rows.forEach(z=>{for(let x=x0+.3;x<=x0+w-.3;x+=5)posts.push([x,z]);for(let x=x0+.8;x<x0+w-.5;x+=1)vines.push([x,z]);wires.push(z)});
+  const pm=new R.InstancedMesh(new R.CylinderGeometry(.05,.06,1.9,6),mat.wood,posts.length);posts.forEach(([x,z],i)=>{d0.position.set(x,H(x,z)+.95,z);d0.updateMatrix();pm.setMatrixAt(i,d0.matrix)});
+  const wm=new R.InstancedMesh(new R.CylinderGeometry(.008,.008,1,3),mat.iron,wires.length*2);wires.forEach((z,i)=>{for(let k=0;k<2;k++){d0.position.set(x0+w/2,H(0,z)+1+k*.5,z);d0.scale.set(1,w-.6,1);d0.rotation.set(0,0,Math.PI/2);d0.updateMatrix();wm.setMatrixAt(i*2+k,d0.matrix)}});
+  d0.scale.setScalar(1);d0.rotation.set(0,0,0);
+  const vg=blobGeo(1,[[-.3,1.15,0,.42,.8],[.25,1.2,.05,.4,.8],[0,1.5,-.05,.38,.8],[-.1,1.7,.05,.3,.8]],.5),wood=limbGeo([[0,0,0,.05,.95,0,.06,.045],[.05,.95,0,-.45,1.05,0,.03,.02],[.05,.95,0,.5,1.05,0,.03,.02]]);
+  const vm=new R.InstancedMesh(vg,leafMat,vines.length),tm=new R.InstancedMesh(wood,barkMat,vines.length),gm=new R.InstancedMesh(new R.IcosahedronGeometry(.11,1),M({color:0x3a1f3a,roughness:.45}),vines.length*2);
+  vines.forEach(([x,z],i)=>{d0.position.set(x,H(x,z),z);d0.rotation.set(0,(i%2)*Math.PI,0);d0.scale.set(1,1,1.3);d0.updateMatrix();vm.setMatrixAt(i,d0.matrix);vm.setColorAt(i,C.setHex(0x5a7d2c).offsetHSL(0,0,(i%5)*.01));tm.setMatrixAt(i,d0.matrix);
+    for(let k=0;k<2;k++){const g=new R.Object3D();g.position.set(x+(k?.25:-.2),H(x,z)+.82,z+(k?.32:-.32));g.scale.set(1,1.6,1);g.updateMatrix();gm.setMatrixAt(i*2+k,g.matrix);gm.setColorAt(i*2+k,C.setHex(i%3?0x3a1f3a:0xb8c060))}});
+  for(const m of[pm,wm,vm,tm,gm]){m.castShadow=true;m.receiveShadow=true;p.add(m)}}
+const FENCE={'Дерев\'яний паркан':{h:1.25,rails:3,post:2.4},'Перегородка':{h:1.05,rails:2,post:2.8},'Сітка':{h:1.6,rails:0,post:3,net:true},'Кам\'яна стіна':{h:1,wall:true}};
+function fences(items,p){const posts=[],rails=[],stones=[],caps=[],nets=[];seed=321;
+  for(const f of items.filter(o=>o.k==='fence')){const s=FENCE[f.style]||FENCE['Сітка'];
+    for(let i=1;i<f.pts.length;i++){const[ax,az]=P2W(...f.pts[i-1]),[bx,bz]=P2W(...f.pts[i]),L=Math.hypot(bx-ax,bz-az);if(L<.1)continue;const ang=Math.atan2(bz-az,bx-ax);
+      if(s.wall){const n=Math.ceil(L/.55);for(let j=0;j<n;j++){const t=(j+.5)/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=H(x,z);
+          for(let c=0;c<3;c++)stones.push([x+rnd(-.08,.08),y+.17+c*.3,z+rnd(-.08,.08),rnd(.28,.36),ang]);if(j%2===0)caps.push([x,y+1.02,z,ang])}continue}
+      const n=Math.max(1,Math.round(L/s.post));const pp=[];for(let j=0;j<=n;j++){const t=j/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;const y=H(x,z);pp.push([x,y,z]);posts.push([x,y,z,s.h+rnd(-.08,.1),rnd(-.04,.04),rnd(-.04,.04)])}
+      for(let j=0;j<n;j++){const[x1,y1,z1]=pp[j],[x2,y2,z2]=pp[j+1];for(let r=0;r<s.rails;r++){const hh=s.h*(.3+r*(.6/Math.max(1,s.rails-1)))+rnd(-.04,.04);rails.push([x1,y1+hh,z1,x2,y2+hh+rnd(-.05,.05),z2])}
+        if(s.net)nets.push([(x1+x2)/2,(y1+y2)/2+s.h/2,(z1+z2)/2,L/n,ang,s.h])}}}
+  const d0=new R.Object3D(),C=new R.Color();
+  const pm=new R.InstancedMesh(new R.CylinderGeometry(.065,.08,1,7),mat.wood,posts.length);posts.forEach(([x,y,z,h,rx,rz],i)=>{d0.position.set(x,y+h/2-.05,z);d0.scale.set(1,h+.1,1);d0.rotation.set(rx,0,rz);d0.updateMatrix();pm.setMatrixAt(i,d0.matrix)});
+  const rg=new R.CylinderGeometry(.04,.045,1,6);rg.rotateZ(Math.PI/2);const rm=new R.InstancedMesh(rg,mat.wood,rails.length);
+  rails.forEach(([x1,y1,z1,x2,y2,z2],i)=>{const a=new R.Vector3(x1,y1,z1),b=new R.Vector3(x2,y2,z2),L=a.distanceTo(b);d0.position.copy(a).add(b).multiplyScalar(.5);d0.scale.set(L+.15,1,1);d0.quaternion.setFromUnitVectors(new R.Vector3(1,0,0),b.sub(a).normalize());d0.updateMatrix();rm.setMatrixAt(i,d0.matrix)});
+  d0.quaternion.identity();
+  const sm=new R.InstancedMesh(new R.DodecahedronGeometry(1,0),M({color:0xffffff,roughness:1,flatShading:true}),stones.length);
+  stones.forEach(([x,y,z,s,a],i)=>{d0.position.set(x,y,z);d0.scale.set(s*1.1,s*.62,s*.9);d0.rotation.set(rnd(-.3,.3),-a+rnd(-.5,.5),rnd(-.3,.3));d0.updateMatrix();sm.setMatrixAt(i,d0.matrix);sm.setColorAt(i,C.setHex([0xc9b896,0xb5a47f,0xd6c7a6,0xa89878,0xbfae8c][i%5]).offsetHSL(0,0,rnd(-.04,.04)))});
+  const cm=new R.InstancedMesh(new R.BoxGeometry(1.15,.14,.7),M({color:0xa89778,roughness:1}),caps.length);caps.forEach(([x,y,z,a],i)=>{d0.position.set(x,y,z);d0.scale.set(1,1,1);d0.rotation.set(0,-a+rnd(-.08,.08),rnd(-.04,.04));d0.updateMatrix();cm.setMatrixAt(i,d0.matrix)});
+  const nm=new R.InstancedMesh(new R.PlaneGeometry(1,1),M({color:0x9aa0a0,transparent:true,opacity:.25,side:R.DoubleSide}),nets.length);nets.forEach(([x,y,z,l,a,h],i)=>{d0.position.set(x,y,z);d0.scale.set(l,h,1);d0.rotation.set(0,-a,0);d0.updateMatrix();nm.setMatrixAt(i,d0.matrix)});
+  for(const m of[pm,rm,sm,cm,nm]){m.castShadow=true;m.receiveShadow=true;p.add(m)}
+  for(const o of items.filter(o=>o.k==='gate')){const[x,z]=P2W(o.x,o.y),y=H(x,z),g=new R.Group();g.position.set(x,y,z);g.rotation.y=-R.MathUtils.degToRad(o.rot||0);p.add(g);const w=o.w||3;
+    for(const s of[-1,1])add(new R.Mesh(new R.CylinderGeometry(.1,.12,1.6,8),mat.wood),g).position.set(s*w/2,.8,0);const leaf=new R.Group();leaf.position.set(-w/2,0,0);leaf.rotation.y=-.5;g.add(leaf);
+    for(const yy of[.35,1.05])box(w-.1,.1,.05,mat.wood,w/2,yy,0,leaf);for(const xx of[.1,w/2,w-.1])box(.08,.8,.05,mat.wood,xx,.7,0,leaf);const br=box(Math.hypot(w,.7),.08,.05,mat.wood,w/2,.7,0,leaf);br.rotation.z=Math.atan2(.7,w)}}
+function fountain(o,p){const[x,z]=P2W(o.x,o.y),y=H(x,z),r=o.r||1.5,g=new R.Group();g.position.set(x,y,z);p.add(g);
+  const rim=add(new R.Mesh(new R.CylinderGeometry(r+.35,r+.45,.6,32),mat.stone),g);rim.position.y=.3;
+  const w=add(new R.Mesh(new R.CylinderGeometry(r,r,.05,32),mat.water),g,false);w.position.y=.58;
+  add(new R.Mesh(new R.CylinderGeometry(.18,.28,1.4,12),mat.stone),g).position.y=1;
+  const b=add(new R.Mesh(new R.CylinderGeometry(r*.42,r*.2,.25,20),mat.stone),g);b.position.y=1.7;
+  const jet=new R.Mesh(new R.ConeGeometry(.09,.7,10),new R.MeshPhysicalMaterial({color:0xcfefff,transparent:true,opacity:.55,roughness:0}));jet.position.y=2.15;g.add(jet);
+  const fall=new R.Mesh(new R.CylinderGeometry(r*.42,r*.6,1.05,24,1,true),new R.MeshPhysicalMaterial({color:0xcfefff,transparent:true,opacity:.18,roughness:0,side:R.DoubleSide}));fall.position.y=1.12;g.add(fall);fountainsW.push(jet)}
+function hives(items,p){for(const o of items.filter(o=>o.k==='hive')){const[x,z]=P2W(o.x,o.y),y=H(x,z),g=new R.Group();g.position.set(x,y,z);g.rotation.y=Math.PI+rnd(-.1,.1);p.add(g);
+  box(.6,.3,.5,mat.wood,0,.15,0,g);box(.5,.28,.5,M({color:0xf2c64a,roughness:.7}),0,.44,0,g);box(.5,.28,.5,M({color:0xf2e6c0,roughness:.7}),0,.72,0,g);box(.6,.07,.6,M({color:0x8a8a88,roughness:.4,metalness:.5}),0,.89,0,g);box(.3,.03,.04,mat.dark,0,.32,.26,g)}}
+function car(x,z,p,col=0xb8302a,rot=0){const y=H(x,z),g=new R.Group();g.position.set(x,y,z);g.rotation.y=rot;p.add(g);const cm=M({color:col,roughness:.35,metalness:.3});
+  box(1.65,.7,3.6,cm,0,.65,0,g);box(1.5,.6,1.9,cm,0,1.3,-.2,g);box(1.52,.5,1.7,mat.glass,0,1.32,-.2,g,false);
+  for(const sx of[-.8,.8])for(const sz of[-1.15,1.15]){const w=add(new R.Mesh(new R.CylinderGeometry(.32,.32,.22,14),mat.dark),g);w.rotation.z=Math.PI/2;w.position.set(sx,.32,sz)}}
+function trailer(x,z,p){const y=H(x,z),g=new R.Group();g.position.set(x,y,z);p.add(g);box(1.6,.5,2.6,mat.wood,0,.75,0,g);for(const s of[-.85,.85]){const w=add(new R.Mesh(new R.CylinderGeometry(.3,.3,.2,12),mat.dark),g);w.rotation.z=Math.PI/2;w.position.set(s,.3,0)}box(.08,.08,1.2,mat.iron,0,.55,1.8,g)}
+function table(x,z,p,rot=0){const y=H(x,z),g=new R.Group();g.position.set(x,y,z);g.rotation.y=rot;p.add(g);box(3.6,.07,1,mat.wood,0,.76,0,g);for(const s of[-1.5,1.5])box(.1,.73,.8,mat.wood,s,.37,0,g);for(const zz of[-.75,.75])box(3.6,.06,.35,mat.wood,0,.45,zz,g)}
+// animals
+function alpaca(col){const g=new R.Group(),m=M({color:col,roughness:1});
+  const b=add(new R.Mesh(new R.SphereGeometry(.5,14,10),m),g);b.scale.set(1.5,.95,.9);b.position.y=1.05;
+  const n=add(new R.Mesh(new R.CylinderGeometry(.16,.22,.95,10),m),g);n.position.set(.62,1.6,0);n.rotation.z=-.25;
+  const h=add(new R.Mesh(new R.SphereGeometry(.2,12,8),m),g);h.scale.set(1.3,1,1);h.position.set(.8,2.1,0);
+  add(new R.Mesh(new R.SphereGeometry(.07,8,6),mat.dark),g).position.set(1.03,2.06,0);
+  for(const s of[-1,1])add(new R.Mesh(new R.ConeGeometry(.05,.22,6),m),g).position.set(.72,2.32,s*.1);
+  for(const lx of[-.45,.45])for(const lz of[-.22,.22])add(new R.Mesh(new R.CylinderGeometry(.07,.06,.75,8),m),g).position.set(lx,.38,lz);
+  return g}
+function sheep(){const g=new R.Group();
+  for(const[x,y,z,s]of[[0,.75,0,.48],[.3,.8,.1,.38],[-.3,.78,-.1,.4],[.1,.95,0,.36],[-.2,.72,.15,.34]])add(new R.Mesh(new R.SphereGeometry(s,10,8),mat.wool),g).position.set(x,y,z);
+  const h=add(new R.Mesh(new R.SphereGeometry(.18,10,8),M({color:0x2a2420,roughness:.8})),g);h.scale.set(1.4,1,1);h.position.set(.68,.95,0);
+  for(const lx of[-.3,.3])for(const lz of[-.18,.18])add(new R.Mesh(new R.CylinderGeometry(.05,.04,.45,6),M({color:0x2a2420})),g).position.set(lx,.22,lz);return g}
+function hen(){const g=new R.Group(),c=[0x8a4a20,0xf0ece0,0x3a2a20][rnd(0,3)|0];const m=M({color:c,roughness:1});
+  const b=add(new R.Mesh(new R.SphereGeometry(.16,10,8),m),g);b.scale.set(1.3,1,1);b.position.y=.26;add(new R.Mesh(new R.SphereGeometry(.08,8,6),m),g).position.set(.2,.42,0);
+  add(new R.Mesh(new R.BoxGeometry(.05,.06,.02),M({color:0xd02020})),g).position.set(.22,.51,0);return g}
+
+function build(items){
+  if(farm){scene.remove(farm);farm.traverse(o=>{o.geometry?.dispose?.()})}lamps.length=0;animals.length=0;fountainsW.length=0;seed=777;
+  farm=new R.Group();scene.add(farm);
+  // parcel boundary: dry-stone wall with a gap at the entrance
+  const ent=items.find(o=>o.k==='zone'&&/Дорога/.test(o.label));const ex0=ent?ent.x:79,ex1=ent?ent.x+ent.w:83;
+  const wallPts=[[[0,0],[ex0,0]],[[ex1,0],[150,0]],[[150,0],[150,100]],[[150,100],[0,100]],[[0,100],[0,0]]];
+  fences(wallPts.map((s,i)=>({k:'fence',style:'Кам\'яна стіна',pts:s})),farm);
+  car(...P2W((ex0+ex1)/2,-6),farm,0x2b5a8a,Math.PI/2*0);
+  for(const o of items.filter(o=>o.k==='zone')){const[x,z]=P2W(o.x,o.y),L=o.label||'';
+    if(/Дорога|Парковка/.test(L))patch(x,z,o.w,o.h,mat.gravel,farm,.05);
+    else if(/Пасовище/.test(L))patch(x,z,o.w,o.h,mat.grass,farm,.03);
+    else if(o.rows||/Виноград/.test(L)){patch(x,z,o.w,o.h,mat.soil,farm,.03);vineyard(x,z,o.w,o.h,farm)}
+    else if(o.lav||/Лаванд/.test(L)){patch(x,z,o.w,o.h,mat.soil,farm,.03);lavender(x,z,o.w,o.h,farm)}
+    else if(/Вигул|Курят/.test(L))patch(x,z,o.w,o.h,mat.soil,farm,.035);
+    else if(/Тераса|Двір/.test(L))patch(x,z,o.w,o.h,mat.cobble,farm,.06,1.5);
+    else if(/Пергола/.test(L)){patch(x,z,o.w,o.h,mat.paving,farm,.08,1.5);pergola(x,z,o.w,o.h,farm,true)}
+    else if(/Куточок/.test(L)){patch(x,z,o.w,o.h,mat.paving,farm,.07,1.5);const tx=x+o.w/2-.8,tz=z+o.h/2,ty=H(tx,tz),tg=new R.Group();tg.position.set(tx,ty,tz);farm.add(tg);add(new R.Mesh(new R.CylinderGeometry(.55,.55,.06,18),mat.wood),tg).position.y=.75;add(new R.Mesh(new R.CylinderGeometry(.06,.1,.72,8),mat.iron),tg).position.y=.37;for(const a of[0,2.1,4.2]){const c=box(.42,.45,.42,mat.wood,Math.cos(a)*.95,.23,Math.sin(a)*.95,tg)}}
+    else if(/Обідн/.test(L)){patch(x,z,o.w,o.h,mat.paving,farm,.07,1.5);pergola(x,z,o.w,o.h,farm,true)}
+    else patch(x,z,o.w,o.h,M({color:o.color||'#c8b890',roughness:1}),farm,.04);
+    if(/Парковка/.test(L)){car(x+3,z+4,farm,0xb8302a,0);trailer(x+8,z+4,farm)}
+    if(/Вигул|Курят/.test(L)){const pts=[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h],[o.x,o.y]];fences([{k:'fence',style:'Сітка',pts}],farm);
+      for(let i=0;i<14;i++){const h=hen();const a={g:h,box:[x+1,z+1,x+o.w-1,z+o.h-1],sp:.6,t:[0,0],wait:0};h.position.set(rnd(a.box[0],a.box[2]),0,rnd(a.box[1],a.box[3]));farm.add(h);animals.push(a)}}
+    if(/Пасовище/.test(L)){const b=[x+3,z+3,x+o.w-3,z+o.h-3];
+      [0xf2e6cf,0x8a5a3a].forEach(c=>{const g=alpaca(c);g.position.set(rnd(b[0],b[2]),0,rnd(b[1],b[3]));farm.add(g);animals.push({g,box:b,sp:.7,t:[0,0],wait:0})});
+      for(let i=0;i<4;i++){const g=sheep();g.position.set(rnd(b[0],b[2]),0,rnd(b[1],b[3]));farm.add(g);animals.push({g,box:b,sp:.5,t:[0,0],wait:0})}}
+  }
+  for(const o of items.filter(o=>o.k==='bld')){const L=o.label||'';
+    if(/Будинок/.test(L))house(o,farm);else if(/Сарай|Винар/.test(L))barn(o,farm);else if(/трактор/i.test(L))tractorShed(o,farm);else if(/Гараж/.test(L))garage(o,farm);else if(/Навіс/.test(L))shed(o,farm);
+    else if(/Резервуар|cistern|vasca/i.test(L))reservoir(o,farm);else if(/Басейн/.test(L))pool(o,farm);else if(/кухня|forno/i.test(L))kitchen(o,farm);else if(/Курник/.test(L))coop(o,farm);else generic(o,farm)}
+  plants(items,farm);grass(items,farm);fences(items,farm);hives(items,farm);items.filter(o=>o.k==='fount').forEach(o=>fountain(o,farm));
+  animals.forEach(a=>{a.g.position.y=H(a.g.position.x,a.g.position.z);a.t=[a.g.position.x,a.g.position.z]});
+  const hb=items.find(o=>/Будинок/.test(o.label||''));const hx=hb?P2W(hb.x+hb.w/2,hb.y+hb.h/2):[0,30];const hy=H(...hx)+6.85;
+  VIEWS.house=[[hx[0]+16,H(...hx)+9,hx[1]+24],[hx[0],H(...hx)+3,hx[1]]];
+  VIEWS.sea=[[hx[0]+3.5,hy+2.4,hx[1]-3.2],[hx[0]+6,hy-16,hx[1]+260]];
+  setTime(+tod.value);
+}
+const VIEWS={over:[[-140,120,-175],[0,18,25]],alley:[[6,H(6,-56)+1.7,-56],[6,H(6,10),12]],pasture:[[-10,H(-10,18)+3,22],[-45,H(-45,-20)+1,-20]],garden:[[-5,H(-5,52)+6,54],[-40,H(-40,33)+1,33]]};
+
+/* ---------- views ---------- */
+let tween=null;
+function go(n){const[p,t]=VIEWS[n];tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:new R.Vector3(...p),t1:new R.Vector3(...t),k:0};document.querySelectorAll('#ui [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===n))}
+document.querySelectorAll('#ui [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const tod=document.getElementById('tod');tod.oninput=()=>setTime(+tod.value,false);tod.onchange=()=>setTime(+tod.value,true);
+
+neighbours();
+build(PLAN);
+camera.position.set(-260,220,-320);controls.target.set(0,25,0);go('over');
+
+/* ---------- plan import ---------- */
+const pl=document.getElementById('plan'),pt=document.getElementById('planTxt'),pm=document.getElementById('planMsg');
+document.getElementById('planBtn').onclick=()=>{pl.classList.toggle('on');pt.value=JSON.stringify(PLAN)};
+document.getElementById('planX').onclick=()=>pl.classList.remove('on');
+document.getElementById('planGo').onclick=()=>{try{const a=JSON.parse(pt.value);if(!Array.isArray(a))throw 0;PLAN=a;build(PLAN);pm.textContent='Готово — модель перебудована.';try{localStorage.setItem('farm3d-plan',JSON.stringify(a))}catch(e){}}catch(e){pm.textContent='Не вдалося прочитати текст плану.'}};
+try{const s=localStorage.getItem('farm3d-plan');if(s){PLAN=JSON.parse(s);build(PLAN)}}catch(e){}
+
+/* ---------- sound ---------- */
+let ac=null,master;
+function startAudio(){ac=new AudioContext();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+  const len=ac.sampleRate*4,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}}
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;const g=ac.createGain();g.gain.value=.15;src.connect(lp).connect(g).connect(master);src.start();
+  const wave=()=>{if(!ac)return;const t=ac.currentTime,d=5+Math.random()*3;g.gain.setTargetAtTime(.35+Math.random()*.25,t,1.2);g.gain.setTargetAtTime(.1,t+d*.45,1.5);setTimeout(wave,d*1000)};wave();
+  const chirp=(f0,f1,dur,type,vol,q=4)=>{const t=ac.currentTime,o=ac.createOscillator(),bp=ac.createBiquadFilter(),e=ac.createGain();o.type=type;bp.type='bandpass';bp.frequency.value=(f0+f1)/2;bp.Q.value=q;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.02);e.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(bp).connect(e).connect(master);o.start(t);o.stop(t+dur+.05)};
+  const birds=()=>{if(!ac)return;const r=Math.random();
+    if(r<.4){for(let i=0;i<3;i++)setTimeout(()=>chirp(3200+Math.random()*900,4200,.08,'sine',.03,8),i*120)}
+    else if(r<.65)chirp(1700,900,.3,'sawtooth',.035);
+    else if(r<.85){chirp(500,620,.12,'square',.02,6);setTimeout(()=>chirp(620,480,.18,'square',.02,6),150)}
+    else{chirp(420,380,.6,'sawtooth',.025,3)}
+    setTimeout(birds,1500+Math.random()*4500)};birds();
+  // cicadas in the heat of the day
+  const cic=ac.createOscillator(),cg=ac.createGain(),am=ac.createOscillator(),amg=ac.createGain();cic.type='square';cic.frequency.value=5200;am.frequency.value=42;amg.gain.value=.012;am.connect(amg).connect(cg.gain);cg.gain.value=0;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;cic.connect(hp).connect(cg).connect(master);cic.start();am.start();
+  setInterval(()=>{const t=+tod.value;cg.gain.setTargetAtTime(t>10&&t<18.5?.012:0,ac.currentTime,1)},1000);
+}
+const snd=document.getElementById('snd');
+snd.onclick=()=>{if(!ac){startAudio();snd.classList.add('on');snd.textContent='🔊 Звук'}else if(ac.state==='running'){ac.suspend();snd.classList.remove('on');snd.textContent='🔈 Звук'}else{ac.resume();snd.classList.add('on');snd.textContent='🔊 Звук'}};
+
+/* ---------- loop ---------- */
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new R.Clock();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  water.material.uniforms.time.value+=dt*.5;
+  if(tween){tween.k=Math.min(1,tween.k+dt*.55);const e=tween.k<.5?2*tween.k*tween.k:1-(-2*tween.k+2)**2/2;camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(tween.k>=1)tween=null}
+  for(const a of animals){const p=a.g.position;if(a.wait>0){a.wait-=dt;continue}
+    const dx=a.t[0]-p.x,dz=a.t[1]-p.z,d=Math.hypot(dx,dz);
+    if(d<.3){a.t=[rnd(a.box[0],a.box[2]),rnd(a.box[1],a.box[3])];a.wait=rnd(2,9);continue}
+    p.x+=dx/d*a.sp*dt;p.z+=dz/d*a.sp*dt;p.y=H(p.x,p.z);a.g.rotation.y=Math.atan2(-dz,dx)}
+  fountainsW.forEach((j,i)=>{j.scale.y=1+Math.sin(t*6+i)*.08});
+  controls.update();renderer.render(scene,camera)});
+const ld=document.getElementById('load');ld.style.opacity=0;setTimeout(()=>ld.remove(),700);
+</script>
+</body>
+</html>
