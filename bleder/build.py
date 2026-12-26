@@ -13,10 +13,11 @@ C_WALL, C_FLOOR, C_CEIL, C_KIT, C_CUT, C_ENV, C_TXT = [col(n) for n in
 
 def box(name, x0, y0, z0, x1, y1, z1, mat=None, c=None, bevel=0.0):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0); bm.to_mesh(me); bm.free()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts: v.co = Vector((v.co.x*abs(x1-x0), v.co.y*abs(y1-y0), v.co.z*abs(z1-z0)))
+    bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me)
     o.location = ((x0+x1)/2, (y0+y1)/2, (z0+z1)/2)
-    o.scale = (abs(x1-x0), abs(y1-y0), abs(z1-z0))
     (c or sc.collection).objects.link(o)
     if mat: me.materials.append(mat)
     if bevel:
@@ -88,7 +89,39 @@ M_TERRA = tiles('Теракота', (0.55, 0.25, 0.13), (0.62, 0.31, 0.17), (0.6
 M_CONC = noisy(mat('Бетон', (0.5, 0.5, 0.48), 0.8), 3, 0.05)
 M_WCTILE = tiles('Зелений зелліж', (0.16, 0.33, 0.27), (0.20, 0.40, 0.32), (0.85, 0.83, 0.78), 10, 0.25)
 M_CAB = mat('Фасади кремові', (0.80, 0.76, 0.66), 0.45)
-M_STONE = noisy(mat('Травертин', (0.80, 0.73, 0.62), 0.35), 10, 0.03, ((0.76, 0.69, 0.57), (0.85, 0.79, 0.69)))
+def travertine(name, c1, c2, rough=0.38):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = rough
+    g = nt.nodes.new('ShaderNodeNewGeometry')
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.2, 1.2, 9)   # bands
+    n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 3; n.inputs['Detail'].default_value = 12; n.inputs['Distortion'].default_value = 1.5
+    nt.links.new(g.outputs['Position'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], n.inputs['Vector'])
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (*c1, 1); cr.color_ramp.elements[1].color = (*c2, 1)
+    cr.color_ramp.elements[0].position = 0.35; cr.color_ramp.elements[1].position = 0.65
+    nt.links.new(n.outputs['Fac'], cr.inputs['Fac'])
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 140
+    nt.links.new(g.outputs['Position'], vo.inputs['Vector'])
+    pr = nt.nodes.new('ShaderNodeMapRange'); pr.inputs['From Min'].default_value = 0.0; pr.inputs['From Max'].default_value = 0.08
+    nt.links.new(vo.outputs['Distance'], pr.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 0.25
+    nt.links.new(cr.outputs['Color'], mx.inputs[6]); nt.links.new(pr.outputs['Result'], mx.inputs[7])
+    nt.links.new(mx.outputs[2], b.inputs['Base Color'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.12; bp.inputs['Distance'].default_value = 0.002
+    nt.links.new(pr.outputs['Result'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+M_STONE = travertine('Травертин', (0.74, 0.66, 0.54), (0.86, 0.80, 0.70))
+def marble(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.22
+    g = nt.nodes.new('ShaderNodeNewGeometry')
+    w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 9; w.inputs['Distortion'].default_value = 14; w.inputs['Detail'].default_value = 8; w.inputs['Detail Scale'].default_value = 2
+    nt.links.new(g.outputs['Position'], w.inputs['Vector'])
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.52, 0.47, 0.40, 1); cr.color_ramp.elements[1].color = (0.88, 0.85, 0.79, 1)
+    cr.color_ramp.elements[0].position = 0.0; cr.color_ramp.elements[1].position = 0.12
+    nt.links.new(w.outputs['Fac'], cr.inputs['Fac']); nt.links.new(cr.outputs['Color'], b.inputs['Base Color'])
+    return m
+M_MARBLE = travertine('Вапняк аксесуари', (0.80, 0.75, 0.66), (0.90, 0.86, 0.78), 0.85)
+M_SPONGE = noisy(mat('Губка', (0.78, 0.62, 0.30), 0.95), 300, 0.6)
 M_BRASS = mat('Латунь', (0.80, 0.62, 0.32), 0.3, 1.0)
 M_OAK = wood('Дуб', (0.50, 0.33, 0.18), (0.36, 0.22, 0.11))
 M_BEAM = wood('Балки', (0.26, 0.16, 0.08), (0.14, 0.08, 0.04), 0.7, 1.0)
@@ -131,6 +164,7 @@ def imgmat(name, file, period_x, period_y, rough=0.5, bump=0.1):
 M_FLOORK = imgmat('Підлога кухні (октагон з синіми вставками)', 'pidloga.jpg', 0.90, 0.90, 0.55, 0.15)
 M_FART = imgmat('Фартух (синя майоліка)', 'fartuh-synii.jpg', 0.15, 0.15, 0.2, 0.05)
 M_OLIVE = mat('Фасади оливкові', (0.29, 0.31, 0.19), 0.42)
+M_BUTCHER = wood('Торцева дошка', (0.52, 0.36, 0.20), (0.40, 0.26, 0.13), 0.55, 6.0)
 def oakfront():
     m = bpy.data.materials.new('Фасади дуб'); m.use_nodes = True; nt = m.node_tree
     b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 0.5
@@ -182,10 +216,9 @@ for n, x0, y0, x1, y1, t in walls:
 
 def cut(wall, name, a0, a1, z0, z1, axis):
     """rectangular hole; axis='x' for wall along x (a = x range)"""
-    if axis == 'x': c = box('Виріз ' + name, a0, -100, z0, a1, 100, z1, None, C_CUT)
-    else: c = box('Виріз ' + name, -100, a0, z0, 100, a1, z1, None, C_CUT)
-    c.location[1 if axis == 'x' else 0] = W[wall].location[1 if axis == 'x' else 0]
-    c.scale[1 if axis == 'x' else 0] = 1.0
+    wl = W[wall].location
+    if axis == 'x': c = box('Виріз ' + name, a0, wl.y-0.5, z0, a1, wl.y+0.5, z1, None, C_CUT)
+    else: c = box('Виріз ' + name, wl.x-0.5, a0, z0, wl.x+0.5, a1, z1, None, C_CUT)
     c.hide_render = True; c.display_type = 'WIRE'
     m = W[wall].modifiers.new(name, 'BOOLEAN'); m.object = c; m.solver = 'EXACT'
     return c
@@ -235,8 +268,8 @@ for n, x0, y0, x1, y1, m in ROOMS:
     cu.materials.append(M_LABEL)
 # ceiling + beams (kitchen & living)
 box('Стеля', -0.15, -0.15, H, 13.15, 10.15, H+0.25, M_PLASTER, C_CEIL)
-for i in range(5):
-    x = 1.05 + i*1.1
+for i in range(3):
+    x = 1.6 + i*1.65
     box('Балка кухня %d' % i, x-0.09, 5.0+INT/2, H-0.2, x+0.09, 10-EXT/2, H, M_BEAM, C_CEIL)
     box('Балка вітальня %d' % i, x-0.09, EXT/2, H-0.2, x+0.09, 5.0-INT/2, H, M_BEAM, C_CEIL)
 
@@ -326,14 +359,19 @@ front_grid(x_in, wy0, x_in+D, wy1, 1.83, H-0.01, 'E', 1)
 # base run west
 box('Тумби зх', x_in, yc1, TOE, x_in+D, y_n, CT-0.04, M_CAB, K)
 box('Цоколь зх', x_in, yc1, 0, x_in+D-0.06, y_n, TOE, M_CAB, K)
-front_grid(x_in, yc1, x_in+D, y_n-D, TOE, CT-0.08, 'E', 5, True)
-# pull-out cutting boards in the reveal under the worktop: meat (left of hob, closed), vegetables (right, pulled out)
 BW = (y_n-D-yc1)/5
-for k, out_ in ((0, 0.0), (3, 0.34)):
-    a0 = yc1 + BW*k + 0.03; a1 = yc1 + BW*(k+1) - 0.03
-    box('Висувна дошка', x_in+0.05+out_, a0, CT-0.075, x_in+D+0.01+out_, a1, CT-0.047, M_OLIVEWOOD, K, 0.004)
-    box('Дошка виріз', x_in+D-0.005+out_, (a0+a1)/2-0.06, CT-0.068, x_in+D+0.012+out_, (a0+a1)/2+0.06, CT-0.054, M_BLACKGL, K)
-box('Тінь під стільницею', x_in+D-0.03, yc1, CT-0.08, x_in+D-0.02, y_n-D, CT-0.04, M_BLACKGL, K)
+ZB = CT-0.04-0.06   # 6 cm band under the worktop: board slots / false rails
+for k in range(5):
+    a0 = yc1 + BW*k; a1 = yc1 + BW*(k+1)
+    front_grid(x_in, a0, x_in+D, a1, TOE, ZB-0.004, 'E', 1, True)
+    if k in (3, 4):   # chunky 4 cm end-grain boards: meat (left of hob), vegetables (right, pulled out)
+        out_ = 0.38 if k == 3 else 0.0
+        box('Обробна дошка', x_in+0.04+out_, a0+0.01, ZB+0.006, x_in+D+0.02+out_, a1-0.01, ZB+0.052, M_BUTCHER, K, 0.006)
+        box('Дошка паз', x_in+D+0.018+out_, (a0+a1)/2-0.07, ZB+0.02, x_in+D+0.022+out_, (a0+a1)/2+0.07, ZB+0.038, M_BLACKGL, K)
+        box('Дошка напрямна', x_in+0.04, a0, ZB, x_in+D, a0+0.01, ZB+0.058, M_CAB, K)
+        box('Дошка напрямна', x_in+0.04, a1-0.01, ZB, x_in+D, a1, ZB+0.058, M_CAB, K)
+    else:
+        box('Фальш-планка', x_in+D, a0+0.003, ZB, x_in+D+0.02, a1-0.003, CT-0.044, M_CAB, K, 0.003)
 box('Стільниця зх', x_in, yc1, CT-0.04, x_in+D+0.02, y_n, CT, M_STONE, K)
 # hob on west run
 hy = 7.6
@@ -350,19 +388,20 @@ box('Посудомийка ручка', 4.68, YF-0.05, CT-0.12, 4.92, YF-0.035,
 front_grid(5.1, YF, 6.5-INT/2, YF+0.001, TOE, CT-0.04, 'S', 2)
 box('Стільниця пн', x_in+D+0.02, y_n-D-0.02, CT-0.04, 6.5-INT/2, y_n, CT, M_STONE, K)
 box('Бортик', x_in+0.02, y_n-0.02, CT, 2.6, y_n, CT+0.10, M_STONE, K)
+box('Підвіконня кухня', 2.6, y_n-0.03, CT, 5.6, 10.0, 0.952, M_STONE, K, 0.003)
 box('Бортик 2', 5.6, y_n-0.02, CT, 6.5-INT/2, y_n, CT+0.10, M_STONE, K)
 box('Фартух зх', x_in, yc1, CT, x_in+0.02, y_n-0.02, 1.45, M_FART, K)
 # sink: hole in countertop + stone basin
 sx = 4.1; sy0, sy1 = y_n-0.52, y_n-0.10; sw = 0.40
 top = bpy.data.objects['Стільниця пн']
-hc = box('Виріз мийки', sx-sw, sy0, CT-0.3, sx+sw, sy1, CT+0.3, None, C_CUT); hc.hide_render = True; hc.display_type = 'WIRE'
+hc = box('Виріз мийки', sx-sw-0.004, sy0-0.004, CT-0.3, sx+sw+0.004, sy1+0.004, CT+0.3, None, C_CUT); hc.hide_render = True; hc.display_type = 'WIRE'
 bm_ = top.modifiers.new('мийка', 'BOOLEAN'); bm_.object = hc; bm_.solver = 'EXACT'
 fl = top.modifiers.get('bev')
-box('Мийка дно', sx-sw, sy0, CT-0.22, sx+sw, sy1, CT-0.20, M_STONE, K)
-box('Мийка ст1', sx-sw, sy0, CT-0.22, sx+sw, sy0+0.02, CT-0.001, M_STONE, K)
-box('Мийка ст2', sx-sw, sy1-0.02, CT-0.22, sx+sw, sy1, CT-0.001, M_STONE, K)
-box('Мийка ст3', sx-sw, sy0, CT-0.22, sx-sw+0.02, sy1, CT-0.001, M_STONE, K)
-box('Мийка ст4', sx+sw-0.02, sy0, CT-0.22, sx+sw, sy1, CT-0.001, M_STONE, K)
+bas = box('Мийка', sx-sw-0.015, sy0-0.015, CT-0.22, sx+sw+0.015, sy1+0.015, CT-0.003, M_STONE, K)
+cav = box('Виріз чаші', sx-sw, sy0, CT-0.20, sx+sw, sy1, CT+0.1, None, C_CUT); cav.hide_render = True; cav.display_type = 'WIRE'
+for cc in (cav, hc):
+    bvc = cc.modifiers.new('round', 'BEVEL'); bvc.width = 0.025; bvc.segments = 6
+bmb = bas.modifiers.new('чаша', 'BOOLEAN'); bmb.object = cav; bmb.solver = 'EXACT'
 cyl('Злив', (sx, (sy0+sy1)/2, CT-0.199), 0.035, 0.004, (0, 0, 0), M_STEEL, K)
 # gooseneck faucet as a bevelled curve
 cv = bpy.data.curves.new('змішувач', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.012; cv.bevel_resolution = 4
@@ -377,12 +416,13 @@ fo = bpy.data.objects.new('Змішувач', cv); K.objects.link(fo); cv.materi
 cyl('Змішувач основа', (sx, fy, CT+0.015), 0.025, 0.03, (0, 0, 0), M_BRASS, K)
 cyl('Важіль', (sx+0.04, fy, CT+0.10), 0.006, 0.08, (0, math.pi/2.4, 0), M_BRASS, K)
 # stone soap dispenser with brass pump
-cyl('Дозатор', (sx+0.62, y_n-0.16, CT+0.075), 0.038, 0.15, (0, 0, 0), M_STONE, K, 40)
+cyl('Дозатор', (sx+0.62, y_n-0.16, CT+0.075), 0.038, 0.15, (0, 0, 0), M_MARBLE, K, 48)
 cyl('Дозатор помпа', (sx+0.62, y_n-0.16, CT+0.17), 0.009, 0.05, (0, 0, 0), M_BRASS, K)
 cyl('Дозатор носик', (sx+0.62, y_n-0.185, CT+0.19), 0.006, 0.05, (math.pi/2, 0, 0), M_BRASS, K)
 # stone sponge dish + sponge
-box('Мильниця', sx-0.57, y_n-0.20, CT, sx-0.47, y_n-0.12, CT+0.02, M_STONE, K, 0.008)
-box('Губка', sx-0.56, y_n-0.19, CT+0.02, sx-0.48, y_n-0.13, CT+0.045, M_LINEN, K, 0.006)
+box('Мильниця', sx-0.59, y_n-0.21, CT, sx-0.45, y_n-0.11, CT+0.022, M_MARBLE, K, 0.008)
+for k in range(3): box('Мильниця жолоб', sx-0.585, y_n-0.19+k*0.03, CT+0.018, sx-0.455, y_n-0.182+k*0.03, CT+0.023, M_MARBLE, K)
+box('Губка', sx-0.575, y_n-0.195, CT+0.022, sx-0.465, y_n-0.125, CT+0.055, M_SPONGE, K, 0.01)
 # uppers west (over base run) to ceiling, leave 0.55 gap above counter, open shelves near the corner
 UD = 0.35
 # glass-front display cabinet (left uppers)
@@ -420,10 +460,10 @@ for (a, b) in ((yc1+0.05, 7.12), (8.08, 8.88)):
     uo = bpy.data.objects.new('Під шафами', ul); uo.location = (x_in+0.29, (a+b)/2, 1.43); K.objects.link(uo)
 hl_ = bpy.data.lights.new('Під витяжкою', 'AREA'); hl_.size = 0.4; hl_.energy = 10; hl_.color = (1, 0.75, 0.45)
 ho_ = bpy.data.objects.new('Під витяжкою', hl_); ho_.location = (x_in+0.3, 7.6, 1.5); K.objects.link(ho_)
-for z in (1.6, 2.0, 2.4):
-    box('Полиця', x_in, 9.05, z, x_in+0.28, y_n, z+0.04, M_OAK, K)
+for z in (1.62, 2.02, 2.42):
+    box('Полиця', x_in, 8.9, z, x_in+0.32, y_n, z+0.05, M_OAK, K, 0.004)
     for j in range(3):
-        cyl('Банка', (x_in+0.14, 9.2+j*0.16, z+0.11), 0.055, 0.14, (0, 0, 0), M_BOWL, K)
+        cyl('Банка', (x_in+0.15, 9.12+j*0.22, z+0.12), 0.055, 0.14, (0, 0, 0), M_BOWL, K)
 # espresso machine in the corner zone between hob and sink
 cx = 2.2; cy = y_n-0.25
 box('Кавомашина корпус', cx-0.19, cy-0.2, CT, cx+0.19, cy+0.2, CT+0.40, M_STEEL, K, 0.015)
@@ -444,12 +484,18 @@ cut('x6.5', 'ніша холодильника', 6.55, 7.95, 0, H-0.01, 'y')
 fx1 = 6.5+INT/2+0.24; fx0 = fx1-0.65
 box('Холодильник корпус', fx0, 6.55, 0, fx1, 7.95, H-0.01, M_CAB, K)
 box('Ніша обшивка', fx1, 6.5, 0, fx1+0.06, 8.0, H, M_PLASTER, C_WALL)
-for (a, b, z0, z1, nm) in ((6.553, 7.247, 0.10, 2.10, 'Холодильник двері'), (6.553, 7.247, 2.12, H-0.01, 'Антресоль'),
-                          (7.253, 7.947, 0.10, H-0.01, 'Шафа-комора')):
-    box(nm, fx0-0.02, a, z0, fx0, b, z1, M_CAB, K, 0.004)
+for (a, b, z0, z1, nm) in ((6.553, 7.247, 0.10, 1.81, 'Холодильник двері'), (6.553, 7.247, 1.83, H-0.17, 'Антресоль'),
+                          (7.253, 7.947, 0.10, 1.81, 'Шафа-комора'), (7.253, 7.947, 1.83, H-0.17, 'Антресоль 2')):
+    box(nm, fx0-0.02, a, z0, fx0, b, z1, M_CAB, K, 0.003)
     box('Філенка', fx0-0.025, a+0.06, z0+0.06, fx0-0.015, b-0.06, z1-0.06, M_CAB, K, 0.003)
-    hy_ = b-0.08 if 'Шафа' not in nm else a+0.08
-    if z1-z0 > 1: box('Ручка', fx0-0.05, hy_-0.006, 0.95, fx0-0.035, hy_+0.006, 1.45, M_BRASS, K)
+    for (ya, yb, za, zb) in ((a+0.06, b-0.06, z0+0.06, z0+0.074), (a+0.06, b-0.06, z1-0.074, z1-0.06), (a+0.06, a+0.074, z0+0.06, z1-0.06), (b-0.074, b-0.06, z0+0.06, z1-0.06)):
+        box('Молдинг', fx0-0.032, ya, za, fx0-0.025, yb, zb, M_CAB, K, 0.002)
+    box('Молдинг поле', fx0-0.029, a+0.10, z0+0.10, fx0-0.025, b-0.10, z1-0.10, M_CAB, K, 0.004)
+    hy_ = b-0.05 if nm.startswith('Холод') or nm == 'Антресоль' else a+0.05
+    if z1-z0 > 1: box('Ручка', fx0-0.05, hy_-0.006, 0.85, fx0-0.035, hy_+0.006, 1.35, M_BRASS, K)
+    else:
+        cyl('Ручка', (fx0-0.032, hy_, z0+0.08), 0.006, 0.024, (0, math.pi/2, 0), M_BRASS, K, 12)
+        cyl('Ручка', (fx0-0.048, hy_, z0+0.08), 0.016, 0.014, (0, math.pi/2, 0), M_BRASS, K, 24)
 box('Цоколь хол', fx0+0.05, 6.55, 0, fx0+0.06, 7.95, 0.10, M_CAB, K)
 # ---------- life: copper, boards, plants, pendants, plates ----------
 # utensil crock + oil bottles by the hob
@@ -487,7 +533,7 @@ bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1
 bm.to_mesh(lk); bm.free(); lk.materials.append(M_BRASS)
 for p in lk.polygons: p.use_smooth = True
 PZ = 1.78   # bottom of the shade
-for i, x in enumerate((2.7, 3.8)):
+for i, x in enumerate((2.55, 3.95)):
     y = 7.22
     sh = revolve('Світильник латунь', DOME, M_BRASS); sh.location = (x, y, PZ+0.315)
     revolve('Світильник нутро', [(0.02, -0.005), (0.229, -0.312)], M_CREAM, 0).location = (x, y, PZ+0.315)
@@ -642,8 +688,24 @@ for i in range(4):
 pl = bpy.data.lights.new('Світло комори', 'AREA'); pl.size = 0.5; pl.energy = 40; pl.color = (1, 0.85, 0.65)
 po = bpy.data.objects.new('Світло комори', pl); po.location = ((px0+px1)/2, 8.6, H-0.05); P.objects.link(po)
 # oak architrave around the pantry opening (pocket sliding door hidden in wall)
-for (a, b, z0, z1) in ((7.94, 8.0, 0, 2.16), (8.8, 8.86, 0, 2.16), (7.94, 8.86, 2.1, 2.16)):
-    box('Наличник', 6.5-INT/2-0.015, a, z0, 6.5-INT/2, b, z1, M_OAK, K)
+xw = 6.5-INT/2
+box('Наличник л', xw-0.02, 7.95, 0, xw, 8.02, 2.17, M_CAB, K, 0.004)
+box('Наличник п', xw-0.02, 8.78, 0, xw, 8.85, 2.17, M_CAB, K, 0.004)
+box('Наличник верх', xw-0.025, 7.93, 2.1, xw, 8.87, 2.19, M_CAB, K, 0.004)
+dx0 = 6.5 - 0.02
+box('Коробка л', 6.43, 7.99, 0, 6.57, 8.025, 2.11, M_CAB, K)
+box('Коробка п', 6.43, 8.775, 0, 6.57, 8.81, 2.11, M_CAB, K)
+box('Коробка верх', 6.43, 7.99, 2.065, 6.57, 8.81, 2.11, M_CAB, K)
+for (ya, yb, za, zb) in ((8.0, 8.8, 0.0, 0.22), (8.0, 8.8, 2.03, 2.1), (8.0, 8.07, 0, 2.1), (8.73, 8.8, 0, 2.1), (8.0, 8.8, 1.02, 1.08), (8.37, 8.43, 0.22, 2.03)):
+    box('Двері комори', dx0, ya, za, dx0+0.04, yb, zb, M_CAB, K, 0.003)
+for k in range(3):   # 3 horizontal muntins per glass column
+    z = 1.08 + (k+1)*0.95/4
+    if k < 3: box('Шпрос', dx0+0.01, 8.07, z-0.012, dx0+0.03, 8.73, z+0.012, M_CAB, K, 0.002)
+    z2 = 0.22 + (k+1)*0.8/4
+    box('Шпрос', dx0+0.01, 8.07, z2-0.012, dx0+0.03, 8.73, z2+0.012, M_CAB, K, 0.002)
+box('Скло дверей', dx0+0.018, 8.07, 0.22, dx0+0.022, 8.73, 2.03, M_GLASS, K)
+cyl('Ручка', (dx0-0.012, 8.68, 1.0), 0.006, 0.024, (0, math.pi/2, 0), M_BRASS, K, 12)
+cyl('Ручка', (dx0-0.026, 8.68, 1.0), 0.02, 0.012, (0, math.pi/2, 0), M_BRASS, K, 24)
 # lemons
 cyl('Миска', (3.3, 7.22, CT+0.05), 0.17, 0.09, (0, 0, 0), M_OLIVEWOOD, K)
 import random; random.seed(3)
@@ -760,6 +822,9 @@ for o in K.objects:
     if o.type != 'MESH' or not o.data.materials or o.data.materials[0] != M_CAB: continue
     if any(k in o.name for k in ('Чашка', 'тарілок', 'Кавомашина')): continue
     o.data.materials[0] = M_OLIVE
+for o in K.objects:
+    if o.type == 'MESH' and not any(m.type == 'BEVEL' for m in o.modifiers) and len(o.data.vertices) == 8:
+        bv = o.modifiers.new('bev', 'BEVEL'); bv.width = 0.0015; bv.segments = 2; bv.limit_method = 'ANGLE'
 CAM_P = cam('Камера план', (6.5, 5.0, 30), (6.5, 5.0, 0), ortho=14.5)
 
 # ---------- render settings ----------
