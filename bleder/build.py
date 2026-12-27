@@ -752,6 +752,22 @@ for i in range(260):
     if z < SEA+3: continue
     o = bpy.data.objects.new('Дерево', tm); C_ENV.objects.link(o)
     s_ = _r.uniform(1.6, 3.2); o.scale = (s_, s_, s_*0.75); o.location = (x, y, z + s_*0.6)
+# photo backdrop behind the kitchen window
+def backdrop():
+    m = bpy.data.materials.new('Вид з вікна (фото)'); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(TEX, 'vyd.jpg')); t.extension = 'EXTEND'
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 1.1
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(t.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    W_, H_ = 16.0, 16.0*756/1344
+    me = bpy.data.meshes.new('вид'); zc = 1.6 - H_*(0.5-338/756)
+    vs = [(5.5-W_/2, 0, zc-H_/2), (5.5+W_/2, 0, zc-H_/2), (5.5+W_/2, 0, zc+H_/2), (5.5-W_/2, 0, zc+H_/2)]
+    me.from_pydata(vs, [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
+    for i, l in enumerate(me.loops): uv.data[i].uv = [(0, 0), (1, 0), (1, 1), (0, 1)][l.vertex_index]
+    o = bpy.data.objects.new('Вид з вікна', me); o.location = (0, 14.0, 0); C_ENV.objects.link(o); me.materials.append(m)
+    o.visible_shadow = False
+backdrop()
 world = bpy.data.worlds.new('Небо'); sc.world = world; world.use_nodes = True
 wn = world.node_tree.nodes; sky = wn.new('ShaderNodeTexSky')
 try: sky.sky_type = 'NISHITA'
