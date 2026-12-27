@@ -5,51 +5,42 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casa Sicilia</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-:root{--terra:#b8552c;--sand:#f6efe2;--ink:#2b261d;--sea:#2f7fa8;--sun:#f2b632}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif}
 h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.02;margin:0}
-.hero{position:relative;overflow:hidden;background:linear-gradient(#7fb7dd,#bfdcef);min-height:min(78vh,640px);display:flex;align-items:flex-end}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
-.hero .t{position:relative;max-width:1240px;margin:0 auto;padding:0 20px 40px;width:100%;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.hero h1{font-size:clamp(48px,9vw,104px)}
-.hero p{font-size:clamp(17px,2vw,21px);max-width:52ch;margin:10px 0 0}
-main{max-width:1240px;margin:0 auto;padding:36px 20px 60px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(#9cc3dd,#d8e6ea);height:min(62vh,520px);display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(40,38,25,.55))}
+.hero h1{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px 28px;width:100%;color:#fbf6ea;font-size:clamp(52px,9vw,104px);text-shadow:0 2px 18px rgba(0,0,0,.35)}
+main{max-width:1240px;margin:0 auto;padding:30px 20px 50px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-a.card{display:block;background:#fffaf0;border:1px solid #e2d5ba;border-radius:16px;padding:22px;color:inherit;text-decoration:none;transition:transform .15s}
-a.card:hover{transform:translateY(-3px)}
-a.card:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
-.card h2{font-size:34px;margin:12px 0 6px}
-.card p{margin:0;color:#6b5f48}
-.card .go{display:inline-block;margin-top:14px;color:var(--terra);font-weight:600}
-.ic{width:64px;height:64px;border-radius:14px;display:grid;place-items:center}
-footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:#8a7c60;font-size:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(60,60,30,.12)}
+a.card:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
+.card .pic{aspect-ratio:16/9;background:var(--olive-l);overflow:hidden}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .t{padding:16px 20px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.card h2{font-size:32px;color:var(--olive-d)}
+.card .go{color:var(--olive);font-weight:600;white-space:nowrap}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 36px;color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<section class="hero">
-<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <circle cx="930" cy="140" r="58" fill="#ffe7a3"/>
-  <rect x="-2000" y="360" width="5200" height="900" fill="#2f7fa8"/>
-  <path d="M0 300 L180 210 L330 270 L520 150 L700 260 L860 200 L1040 280 L1200 230 L1200 380 L0 380Z" fill="#8a9a6a" opacity=".55"/>
-  <path d="M0 372 Q300 300 600 330 T1200 320 L1200 372Z" fill="#a89a5a"/>
-  <g fill="#e3b062" stroke="#9a6a30" stroke-width="2"><rect x="470" y="262" width="150" height="70"/><rect x="470" y="248" width="150" height="16" fill="#efe2c4"/></g>
-  <g fill="#3d6b4f"><rect x="485" y="278" width="14" height="22"/><rect x="515" y="278" width="14" height="22"/><rect x="545" y="278" width="14" height="22"/><rect x="575" y="278" width="14" height="22"/><rect x="600" y="278" width="10" height="22"/></g>
-  <g fill="#2f4a26"><path d="M420 335 l10 -70 l10 70z"/><path d="M445 335 l9 -60 l9 60z"/><path d="M650 335 l10 -66 l10 66z"/><path d="M676 335 l9 -56 l9 56z"/></g>
-  <g fill="#7d8a55"><ellipse cx="300" cy="330" rx="38" ry="22"/><ellipse cx="370" cy="342" rx="30" ry="18"/><ellipse cx="760" cy="338" rx="36" ry="20"/><ellipse cx="840" cy="346" rx="28" ry="16"/><ellipse cx="180" cy="350" rx="30" ry="16"/></g>
-  <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M260 120 q12 -10 24 0 q12 -10 24 0"/><path d="M340 160 q9 -8 18 0 q9 -8 18 0"/></g>
-</svg>
-<div class="t"><h1>Casa Sicilia</h1><p>Наша майбутня ферма на схилі над морем: оливи й виноград, сад і пасіка, альпаки, вівці й старий жовтий будинок з басейном на даху.</p></div>
-</section>
+<header class="topnav"><a class="logo" href="" aria-label="Casa Sicilia — головна"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f4ede0"/><circle cx="28" cy="12" r="4" fill="#e9b949"/>
+<path d="M1.5 26h37a19 19 0 0 1-37 0z" fill="#2c4a8c"/><path d="M5 30q4-2 8 0t8 0 8 0 7 0" stroke="#8fb0de" stroke-width="1.3" fill="none"/>
+<rect x="11" y="16" width="14" height="10" fill="#e3b062"/><path d="M10 16.5h16l-1.5-3h-13z" fill="#b8552c"/><rect x="14" y="19" width="2.5" height="3.5" fill="#5d6441"/><rect x="19.5" y="19" width="2.5" height="3.5" fill="#5d6441"/>
+<path d="M29 26V15l1.2-3 1.2 3v11z" fill="#4a5a2c"/></svg><span>Casa Sicilia</span></a><nav aria-label="Розділи"><a href="" aria-current="page">Головна</a><a href="ferma-3d/">Ферма в 3D</a><a href="plan/">План ділянки</a><a href="budynok/">Будинок</a></nav></header>
+<section class="hero"><img src="foto/kuhnya-5.jpg" alt="Кухня з видом на море"><h1>Casa Sicilia</h1></section>
 <main>
  <div class="cards">
-  <a class="card" href="ferma-3d/"><div class="ic" style="background:#dfeccf"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3b6d11" stroke-width="1.8"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><circle cx="17" cy="6" r="2"/></svg></div><h2>Ферма в 3D</h2><p>Обертай камеру, гуляй садом, пасовищем і дахом-терасою, змінюй час доби.</p><span class="go">Відкрити →</span></a>
-  <a class="card" href="plan/"><div class="ic" style="background:#f3e3c0"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#854f0b" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8V4M15 20v-6h6"/></svg></div><h2>План ділянки</h2><p>Редактор: дерева, вулики, паркани, будівлі — усе можна рухати й змінювати.</p><span class="go">Відкрити →</span></a>
-  <a class="card" href="budynok/"><div class="ic" style="background:#f2d6c8"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#993c1d" stroke-width="1.8"><rect x="3" y="3" width="18" height="18"/><path d="M3 10h7v11M10 14h11M14 3v7"/></svg></div><h2>Будинок зсередини</h2><p>План поверхів, кожна кімната з розмірами, примітками й фото.</p><span class="go">Відкрити →</span></a>
+  <a class="card" href="ferma-3d/"><div class="pic"><img src="foto/card-ferma.jpg" alt="" onerror="this.remove()"></div><div class="t"><h2>Ферма в 3D</h2><span class="go">→</span></div></a>
+  <a class="card" href="plan/"><div class="pic"><img src="foto/card-plan.jpg" alt="" onerror="this.remove()"></div><div class="t"><h2>План ділянки</h2><span class="go">→</span></div></a>
+  <a class="card" href="budynok/"><div class="pic"><img src="foto/kuhnya-arky.jpg" alt=""></div><div class="t"><h2>Будинок</h2><span class="go">→</span></div></a>
  </div>
 </main>
-<footer>Casa Sicilia · мрія в розробці · 2026</footer>
+<footer>Casa Sicilia · 2026</footer>
 </body>
 </html>

@@ -3,128 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Будинок зсередини — Casa Sicilia</title>
+<title>Будинок — Casa Sicilia</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 <style>
-:root{color-scheme:light;--bg:#f4ede0;--ink:#2a2620;--mut:#76694f;--card:#fffaf0;--line:#ddcfb2;--olive:#5d6441;--blue:#2c4a8c;--terra:#b8552c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
-a{color:var(--terra)}
-header{background:var(--olive);color:#fbf6ea;padding:20px 16px 18px}
-header .in{max-width:1280px;margin:auto;display:flex;gap:16px;align-items:end;flex-wrap:wrap}
-header h1{font-size:clamp(34px,5vw,54px)}
-header p{margin:4px 0 0;opacity:.9;max-width:70ch}
-header a{color:#fbf6ea;font-weight:600;text-decoration:none;margin-left:auto}
-.floors{max-width:1280px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0;color:var(--olive-d)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+.head h1{font-size:clamp(34px,5vw,50px)}
+.floors{display:flex;gap:6px;flex-wrap:wrap}
 .floors button{font:600 15px "Hanken Grotesk",sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .floors button.on{background:var(--olive);border-color:var(--olive);color:#fff}
-.floors button:disabled{opacity:.5;cursor:default}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;max-width:1280px;margin:14px auto 40px;padding:0 16px;align-items:start}
-@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.planbox{position:relative}
-.planbox img{width:100%;display:block;border-radius:8px}
-.planbox svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
-.rm{fill:rgba(255,255,255,0);stroke:none;cursor:pointer;transition:fill .15s}
-.rm:hover{fill:rgba(255,250,235,.35)}
-.rm.on{fill:rgba(93,100,65,.22);stroke:var(--olive);stroke-width:.06}
-.lbl{font:600 .36px "Hanken Grotesk",sans-serif;fill:#2a2620;paint-order:stroke;stroke:#fffaf0;stroke-width:.09;pointer-events:none;text-anchor:middle}
-.lbl.sm{font-size:.27px}
-.dot{fill:var(--terra);pointer-events:none}
-.legend{font-size:13px;color:var(--mut);margin:8px 4px 0}
-#pano{width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#e9dfca}
-.soon{width:100%;aspect-ratio:16/10;border-radius:10px;background:#e9dfca;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px}
-.room h2{font-size:38px;margin:14px 2px 2px}
-.dim{color:var(--terra);font-weight:600;margin:0 2px 10px}
-.gal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
-.gal img{height:96px;border-radius:8px;cursor:zoom-in;border:1px solid var(--line)}
-.room ul{margin:0 0 6px;padding-left:20px}.room li{margin:4px 0}
-.room h3{font-size:22px;margin:12px 2px 4px}
-.hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
+.floors button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+svg{display:block;width:100%;height:auto}
+.rm{fill:rgba(93,100,65,0);stroke:none;cursor:pointer;transition:fill .15s;outline:none;-webkit-tap-highlight-color:transparent}
+.rm:hover{fill:rgba(93,100,65,.10)}
+.rm:focus,.rm:focus-visible{outline:none}
+.sel{fill:rgba(93,100,65,.10);stroke:var(--olive-d);stroke-width:.09;stroke-linejoin:round;pointer-events:none}
+.kbd .rm:focus-visible{fill:rgba(93,100,65,.16)}
+.lbl{font:600 .34px "Hanken Grotesk",sans-serif;fill:#2a2620;paint-order:stroke;stroke:#fffaf0;stroke-width:.09;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.lbl.sm{font-size:.26px}
+.dim line,.dim path{stroke:var(--olive-d);stroke-width:.025;fill:none}
+.dim text{font:600 .3px "Hanken Grotesk",sans-serif;fill:var(--olive-d);text-anchor:middle;paint-order:stroke;stroke:var(--sand);stroke-width:.08}
+#room{margin:22px 0 50px;scroll-margin-top:70px}
+#room h2{font-size:clamp(34px,5vw,48px)}
+.meta{color:var(--terra);font-weight:600;margin:2px 0 16px}
+.sec{margin:22px 0 10px;font-size:26px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;cursor:zoom-in;display:block;border:1px solid var(--line)}
+#pano{width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:var(--olive-l)}
+@media(max-width:700px){#pano{aspect-ratio:4/3}}
+.notes{columns:2 340px;column-gap:28px;margin:0;padding-left:20px}
+.notes li{margin:0 0 7px;break-inside:avoid}
+.rp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.rp{grid-template-columns:minmax(0,1fr)}}
+.mk circle{fill:var(--olive-d);stroke:#fffaf0;stroke-width:.04}
+.mk text{font:700 .2px "Hanken Grotesk",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.legend{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.legend li{display:flex;gap:10px;align-items:baseline}
+.legend b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--olive-d);color:#fff;font-size:12px;display:grid;place-items:center}
+.soon{padding:40px 20px;text-align:center;color:var(--mut);background:var(--olive-l);border-radius:14px}
 dialog{border:0;border-radius:12px;padding:0;max-width:96vw;background:#000}
 dialog img{display:block;max-width:96vw;max-height:90vh}
-dialog::backdrop{background:rgba(20,18,14,.8)}
+dialog::backdrop{background:rgba(20,18,14,.85)}
 </style>
 </head>
 <body>
-<header><div class="in">
- <div><h1>Будинок зсередини</h1><p>Клікни кімнату на плані: панорама 360° (тягни мишкою чи пальцем, колесо — зум), фото й нотатки. Північ (море) — вгорі.</p></div>
- <a href="../">← На головну</a>
-</div></header>
-<div class="floors">
- <button class="on">1-й поверх</button><button disabled>2-й поверх — скоро</button><button disabled>Дах-тераса — скоро</button>
-</div>
+<header class="topnav"><a class="logo" href="../" aria-label="Casa Sicilia — головна"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f4ede0"/><circle cx="28" cy="12" r="4" fill="#e9b949"/>
+<path d="M1.5 26h37a19 19 0 0 1-37 0z" fill="#2c4a8c"/><path d="M5 30q4-2 8 0t8 0 8 0 7 0" stroke="#8fb0de" stroke-width="1.3" fill="none"/>
+<rect x="11" y="16" width="14" height="10" fill="#e3b062"/><path d="M10 16.5h16l-1.5-3h-13z" fill="#b8552c"/><rect x="14" y="19" width="2.5" height="3.5" fill="#5d6441"/><rect x="19.5" y="19" width="2.5" height="3.5" fill="#5d6441"/>
+<path d="M29 26V15l1.2-3 1.2 3v11z" fill="#4a5a2c"/></svg><span>Casa Sicilia</span></a><nav aria-label="Розділи"><a href="../">Головна</a><a href="../ferma-3d/">Ферма в 3D</a><a href="../plan/">План ділянки</a><a href="../budynok/" aria-current="page">Будинок</a></nav></header>
 <div class="wrap">
- <div class="card">
-  <div class="planbox">
-   <img src="../foto/plan-1.jpg" alt="План 1-го поверху, вигляд зверху" width="1450" height="1100">
-   <svg id="svg" viewBox="-0.75 -0.5 14.5 11" preserveAspectRatio="none" aria-label="Кімнати 1-го поверху"></svg>
-  </div>
-  <p class="legend">● — кімнати з панорамою 360°. Розміри в метрах, план 13 × 10 м.</p>
- </div>
- <div class="card room" id="room"></div>
+ <div class="head"><h1>Будинок</h1>
+  <div class="floors"><button class="on">1-й поверх</button><button disabled>2-й поверх</button><button disabled>Дах-тераса</button></div></div>
+ <div class="card"><svg id="plan" viewBox="-1.45 -1.15 15.55 12.15" aria-label="План 1-го поверху"></svg></div>
+ <section id="room" aria-live="polite"></section>
 </div>
 <dialog id="dlg"><img alt=""></dialog>
 <script>
+const IMG = '../foto/plan-1.jpg';          // render covers x -0.75..13.75, y -0.5..10.5 (north = up)
+const sy = y => 10 - y;
 const ROOMS = [
- {id:'kitchen', name:'Кухня', x:0, y:5, w:6.5, h:5, pano:'../foto/kuhnya-360.jpg', yaw:0,
-  photos:['../foto/kuhnya-5.jpg','../foto/kuhnya-arky.jpg'],
+ {id:'kitchen', name:'Кухня з коморою', poly:[[0,5],[6.5,5],[6.5,6.5],[7.7,6.5],[7.7,10],[0,10]],
+  parts:[['Кухня',0,5,6.5,5],['Комора',6.5,6.5,1.2,3.5]], label:[3.25,7.6],
+  pano:'../foto/kuhnya-360.jpg', yaw:0,
+  photos:['../foto/kuhnya-5.jpg','../foto/kuhnya-arky.jpg','../foto/komora.jpg','../foto/komora-2.jpg'],
   notes:['Г-подібна кухня вздовж західної стіни й під вікном на море; острів 2,5 × 1,05 м на 4 стільці.',
-   'Фасади оливкові, шейкер з молдингами; карниз під стелею; латунна фурнітура: «чашечки» на шухлядах, кнопки на дверцятах.',
-   'Мийка кам\'яна, врізана в стільницю, під вікном; латунний змішувач-«гусак», кам\'яний дозатор і мильниця.',
+   'Фасади оливкові, шейкер з молдингами; карниз під стелею; латунь: «чашечки» на шухлядах, кнопки на дверцятах.',
+   'Мийка з каменю, врізана в стільницю під вікном; латунний «гусак», дозатор і мильниця з вапняку.',
    'Колона: духовка на рівні пояса + мікрохвильовка над нею; поруч висока шафа.',
    'Витяжка схована в шафі над плитою, врівень з іншими; вітрина зі скляними дверцятами й підсвіткою.',
-   'Висувні обробні дошки під стільницею: окремо для м\'яса й для овочів.',
-   'Холодильник і шафа-комора вбудовані в стіну комори (втоплені на 30 см).',
-   'Фартух — синя майоліка лише на стіні з плитою; під вікном — штукатурка й низький кам\'яний бортик.',
-   'Підлога — бежевий «старий камінь» з синіми вставками; балки на стелі; дві латунні лампи-куполи над островом.',
-   'Кавомашина біля вікна, тарілки-майоліка між арками, олива в кутку.']},
- {id:'pantry', name:'Комора', x:6.5, y:6.5, w:1.2, h:3.5, photos:['../foto/komora.jpg','../foto/komora-2.jpg'],
-  notes:['Суцільні дубові полиці буквою L, однакові рівні по 45 см.','Знизу техніка: міксер для тіста, мультиварка, гриль, хлібопічка, блендер; кошики з овочами на підлозі.',
-   'Посередині — прозорі банки з крупами, пастою, рисом, кавою; вище — консервація під лляними кришками; угорі — кошики.','Розсувні двері ховаються в стіну.']},
- {id:'living', name:'Вітальня', x:0, y:0, w:6.5, h:5, notes:['Камін, диван, полиці під вино, скляні двері в сад, дві арки на кухню.'], soon:true},
- {id:'hall', name:'Хол', x:6.5, y:0, w:3, h:2.5, notes:['Вхідні двері з півдня, шафа для одягу, лавка.'], soon:true},
- {id:'stairs', name:'Сходи', x:6.5, y:2.5, w:3, h:4, notes:['П-подібні сходи на 2-й поверх.'], soon:true},
- {id:'wc', name:'Санвузол', x:7.7, y:6.5, w:1.8, h:3.5, notes:['Душ 90×120 біля вікна, підвісний унітаз, раковина; зелений зелліж.'], soon:true},
- {id:'garage', name:'Гараж', x:9.5, y:0, w:3.5, h:6, notes:['Авто + стелаж; двері в хол.'], soon:true},
- {id:'tech', name:'Котельня', x:9.5, y:6, w:3.5, h:4, notes:['Бойлер, інвертор і батареї сонячної станції, пральна й сушильна машини.'], soon:true},
+   'Дві висувні товсті дошки під стільницею поруч: для м\'яса й для овочів.',
+   'Холодильник і шафа-комора вбудовані в стіну комори.',
+   'Синя майоліка лише на стіні з плитою; під вікном — штукатурка й кам\'яний бортик.',
+   'Комора: суцільні дубові полиці буквою L, техніка внизу, банки з крупами посередині, консервація вище.',
+   'Двері комори засклені, оливкові, з дерев\'яними жалюзі кольору балок.'],
+  marks:[[4.1,9.55,'Мийка під вікном'],[2.2,9.55,'Кавомашина'],[0.45,7.6,'Плита й витяжка'],[0.75,8.85,'Висувні дошки'],
+   [0.45,5.37,'Духовка + мікрохвильовка'],[0.45,5.98,'Висока шафа'],[0.3,6.7,'Вітрина'],[0.3,9.45,'Відкриті полиці'],
+   [3.25,7.22,'Острів на 4 стільці'],[6.25,6.9,'Холодильник'],[6.25,7.6,'Шафа-комора'],[6.5,8.4,'Двері комори'],
+   [7.3,8.3,'Полиці комори'],[5.95,5.35,'Олива в горщику'],[3.05,5.15,'Тарілки-майоліка'],[1.7,5.0,'Арки у вітальню']]},
+ {id:'living', name:'Вітальня', poly:[[0,0],[6.5,0],[6.5,5],[0,5]], parts:[['Вітальня',0,0,6.5,5]], label:[3.25,2.5],
+  notes:['Камін, диван, полиці під вино, скляні двері в сад, дві арки на кухню.']},
+ {id:'hall', name:'Хол', poly:[[6.5,0],[9.5,0],[9.5,2.5],[6.5,2.5]], parts:[['Хол',6.5,0,3,2.5]], label:[8,1.25], notes:['Вхідні двері з півдня, шафа для одягу, лавка.']},
+ {id:'stairs', name:'Сходи', poly:[[6.5,2.5],[9.5,2.5],[9.5,6.5],[6.5,6.5]], parts:[['Сходи',6.5,2.5,3,4]], label:[8,4.5], notes:['П-подібні сходи на 2-й поверх.']},
+ {id:'wc', name:'Санвузол', poly:[[7.7,6.5],[9.5,6.5],[9.5,10],[7.7,10]], parts:[['Санвузол',7.7,6.5,1.8,3.5]], label:[8.6,8.25], vert:true, notes:['Душ 90×120 біля вікна, підвісний унітаз, раковина; зелений зелліж.']},
+ {id:'garage', name:'Гараж', poly:[[9.5,0],[13,0],[13,6],[9.5,6]], parts:[['Гараж',9.5,0,3.5,6]], label:[11.25,3], notes:['Авто й стелаж; двері в хол.']},
+ {id:'tech', name:'Котельня', poly:[[9.5,6],[13,6],[13,10],[9.5,10]], parts:[['Котельня',9.5,6,3.5,4]], label:[11.25,8], notes:['Бойлер, інвертор і батареї сонячної станції, пральна й сушильна машини.']},
 ];
-const svg = document.getElementById('svg'), NS = 'http://www.w3.org/2000/svg';
-const sy = y => 10 - y;   // plan y (north = 10) -> svg y
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+const pts = r => r.poly.map(([x, y]) => `${x},${sy(y)}`).join(' ');
+const fmt = v => String(+v.toFixed(2)).replace('.', ',');
+function dimH(g, x0, x1, y, txt) { const d = el('g', {class:'dim'}, g); el('line', {x1:x0, y1:y, x2:x1, y2:y}, d);
+  for (const x of [x0, x1]) { el('line', {x1:x, y1:y-.13, x2:x, y2:y+.13}, d); el('line', {x1:x-.07, y1:y+.07, x2:x+.07, y2:y-.07}, d); }
+  el('text', {x:(x0+x1)/2, y:y-.1}, d).textContent = txt; }
+function dimV(g, x, y0, y1, txt) { const d = el('g', {class:'dim'}, g); el('line', {x1:x, y1:y0, x2:x, y2:y1}, d);
+  for (const y of [y0, y1]) { el('line', {x1:x-.13, y1:y, x2:x+.13, y2:y}, d); el('line', {x1:x-.07, y1:y+.07, x2:x+.07, y2:y-.07}, d); }
+  const t = el('text', {x:x-.1, y:(y0+y1)/2, transform:`rotate(-90 ${x-.1} ${(y0+y1)/2})`}, d); t.textContent = txt; }
+
+// ---- main plan
+const plan = document.getElementById('plan');
+el('image', {href:IMG, x:-.75, y:-.5, width:14.5, height:11, preserveAspectRatio:'none'}, plan);
+dimH(plan, -.15, 13.15, -.8, '13,3 м');
+dimV(plan, -1.05, -.15, 10.15, '10,3 м');
+const selPath = el('polygon', {class:'sel', points:''});
 for (const r of ROOMS) {
-  const g = document.createElementNS(NS, 'g');
-  const rc = document.createElementNS(NS, 'rect');
-  rc.setAttribute('x', r.x); rc.setAttribute('y', sy(r.y + r.h)); rc.setAttribute('width', r.w); rc.setAttribute('height', r.h);
-  rc.setAttribute('class', 'rm'); rc.dataset.id = r.id; rc.setAttribute('tabindex', 0); rc.setAttribute('role', 'button'); rc.setAttribute('aria-label', r.name);
-  const t = document.createElementNS(NS, 'text'); t.textContent = r.name;
-  t.setAttribute('x', r.x + r.w/2); t.setAttribute('y', sy(r.y + r.h/2) + .12); t.setAttribute('class', 'lbl' + (r.w < 2 ? ' sm' : ''));
-  if (r.w < 2) t.setAttribute('transform', `rotate(-90 ${r.x + r.w/2} ${sy(r.y + r.h/2)})`);
-  g.append(rc, t);
-  if (r.pano) { const d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', r.x + r.w/2); d.setAttribute('cy', sy(r.y + r.h/2) + .45); d.setAttribute('r', .12); d.setAttribute('class', 'dot'); g.append(d); }
-  svg.append(g);
-  rc.addEventListener('click', () => show(r.id));
-  rc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(r.id); } });
+  const p = el('polygon', {points:pts(r), class:'rm', tabindex:0, role:'button', 'aria-label':r.name}, plan);
+  p.addEventListener('click', () => show(r.id, true));
+  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(r.id, true); } });
+  const [lx, ly] = r.label;
+  const t = el('text', {x:lx, y:sy(ly)+.12, class:'lbl' + (r.vert ? ' sm' : '')}, plan); t.textContent = r.id === 'kitchen' ? 'Кухня' : r.name;
+  if (r.vert) t.setAttribute('transform', `rotate(-90 ${lx} ${sy(ly)})`);
 }
+{ const t = el('text', {x:7.1, y:sy(8.25), class:'lbl sm', transform:`rotate(-90 7.1 ${sy(8.25)})`}, plan); t.textContent = 'Комора'; }
+plan.append(selPath);
+
+// ---- room view
 let viewer = null;
-function show(id) {
-  const r = ROOMS.find(q => q.id === id);
-  svg.querySelectorAll('.rm').forEach(e => e.classList.toggle('on', e.dataset.id === id));
+function roomPlan(r) {
+  const xs = r.poly.map(p => p[0]), ys = r.poly.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const m = .9, vb = [x0-m, sy(y1)-m*.75, (x1-x0)+2*m, (y1-y0)+1.5*m];
+  const s = el('svg', {viewBox:vb.join(' '), 'aria-label':'План: ' + r.name});
+  const cid = 'c' + r.id; const cp = el('clipPath', {id:cid}, el('defs', {}, s)); el('polygon', {points:pts(r)}, cp);
+  el('image', {href:IMG, x:-.75, y:-.5, width:14.5, height:11, preserveAspectRatio:'none', opacity:.25}, s);
+  el('image', {href:IMG, x:-.75, y:-.5, width:14.5, height:11, preserveAspectRatio:'none', 'clip-path':`url(#${cid})`}, s);
+  el('polygon', {points:pts(r), class:'sel'}, s);
+  r.parts.forEach(([n, px, py, w, h], i) => {
+    dimH(s, px, px+w, sy(py) + .45 + i*0.0, fmt(w) + ' м');
+    dimV(s, (i ? px+w+.45 : px-.45), sy(py+h), sy(py), fmt(h) + ' м');
+  });
+  (r.marks || []).forEach(([x, y], i) => { const g = el('g', {class:'mk'}, s); el('circle', {cx:x, cy:sy(y), r:.17}, g); el('text', {x, y:sy(y)}, g).textContent = i+1; });
+  return s;
+}
+function show(id, scroll) {
+  const r = ROOMS.find(q => q.id === id) || ROOMS[0];
+  selPath.setAttribute('points', pts(r));
   const box = document.getElementById('room');
   if (viewer) { viewer.destroy(); viewer = null; }
-  box.innerHTML = (r.pano ? '<div id="pano"></div><p class="hint">Тягни, щоб роззирнутися. Кнопка в куті — на весь екран.</p>' :
-      `<div class="soon">${r.soon ? 'Ця кімната ще в роботі — панорама з’явиться згодом.' : 'Панорами поки немає — дивись фото нижче.'}</div>`) +
-    `<h2>${r.name}</h2><p class="dim">${r.w} × ${r.h} м · ${(r.w*r.h).toFixed(1)} м²</p>` +
-    (r.photos ? `<div class="gal">${r.photos.map(p => `<img src="${p}" alt="${r.name}" loading="lazy">`).join('')}</div>` : '') +
-    `<h3>Нотатки</h3><ul>${r.notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
-  if (r.pano) viewer = pannellum.viewer('pano', {type:'equirectangular', panorama:r.pano, autoLoad:true, yaw:r.yaw||0, hfov:100, showZoomCtrl:true, compass:false});
+  const area = r.parts.reduce((a, p) => a + p[3]*p[4], 0);
+  const dims = r.parts.map(p => (r.parts.length > 1 ? p[0].toLowerCase() + ' ' : '') + fmt(p[3]) + ' × ' + fmt(p[4]) + ' м').join(' · ');
+  let h = `<h2>${r.name}</h2><p class="meta">${dims} · ${fmt(area)} м²</p>`;
+  if (!r.pano && !r.photos) h += '<div class="soon">Ця кімната ще в роботі.</div>';
+  if (r.photos) h += `<h3 class="sec">Фото</h3><div class="gal">${r.photos.map(p => `<img src="${p}" alt="${r.name}" loading="lazy">`).join('')}</div>`;
+  if (r.pano) h += '<h3 class="sec">Панорама 360°</h3><div id="pano"></div>';
+  h += `<h3 class="sec">Нотатки</h3><ul class="notes">${r.notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  h += '<h3 class="sec">План кімнати</h3><div class="card rp"><div id="rp"></div>' +
+       (r.marks ? `<ol class="legend">${r.marks.map((m, i) => `<li><b>${i+1}</b>${m[2]}</li>`).join('')}</ol>` : '<div></div>') + '</div>';
+  box.innerHTML = h;
+  document.getElementById('rp').append(roomPlan(r));
+  if (r.pano) viewer = pannellum.viewer('pano', {type:'equirectangular', panorama:r.pano, autoLoad:true, yaw:r.yaw||0, hfov:100, showZoomCtrl:true});
   box.querySelectorAll('.gal img').forEach(im => im.addEventListener('click', () => { const d = document.getElementById('dlg'); d.querySelector('img').src = im.src; d.showModal(); }));
-  history.replaceState(null, '', '#' + id);
+  history.replaceState(null, '', '#' + r.id);
+  if (scroll) box.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 document.getElementById('dlg').addEventListener('click', e => e.currentTarget.close());
-show((location.hash || '#kitchen').slice(1) in Object.fromEntries(ROOMS.map(r => [r.id, 1])) ? location.hash.slice(1) || 'kitchen' : 'kitchen');
+show(location.hash.slice(1) || 'kitchen', false);
 </script>
 </body>
 </html>
