@@ -197,6 +197,14 @@ def platemat():
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
     nt.links.new(t.outputs['Color'], b.inputs['Base Color']); return m
 M_PLATE = platemat()
+M_WCFLOOR = imgmat('Підлога WC (терацо із зірками)', 'terrazzo-star.jpg', 0.45, 0.45, 0.35, 0.05)
+M_ZEL = imgmat('Зелений зелліж 10x10', 'zellige-dark.jpg', 0.6, 0.6, 0.08, 0.3)
+M_MICRO = travertine('Мікроцемент', (0.80, 0.76, 0.68), (0.86, 0.82, 0.75), 0.7)
+M_MIRROR = mat('Дзеркало', (0.92, 0.93, 0.92), 0.02, 1.0)
+M_CERAMIC = mat('Санфаянс', (0.95, 0.94, 0.91), 0.12)
+M_RUG = noisy(mat('Килимок', (0.80, 0.70, 0.55), 0.95), 120, 0.5)
+M_RUGB = mat('Килимок синій', (0.15, 0.24, 0.48), 0.95)
+M_TOWEL = noisy(mat('Рушник', (0.90, 0.86, 0.78), 0.95), 200, 0.4)
 M_LABEL = mat('Підпис', (0.1, 0.1, 0.1), 0.9)
 
 # ---------- plan (mirrored F1, y=0 south, y=10 north/sea) ----------
@@ -204,9 +212,9 @@ EXT, INT = 0.30, 0.12
 walls = [  # name, x0,y0,x1,y1 (centre line), thickness
     ('Пд', -0.15, 0, 13.15, 0, EXT), ('Пн', -0.15, 10, 13.15, 10, EXT),
     ('Зх', 0, 0, 0, 10, EXT), ('Сх', 13, 0, 13, 10, EXT),
-    ('x6.5', 6.5, 0, 6.5, 10, INT), ('x9.5', 9.5, 0, 9.5, 10, INT),
-    ('y5', 0, 5, 6.5, 5, INT), ('y6.5', 6.5, 6.5, 9.5, 6.5, INT),
-    ('y6', 9.5, 6, 13, 6, INT), ('x7.7', 7.7, 6.5, 7.7, 10, INT),
+    ('x6.5', 6.5, 0, 6.5, 10, INT), ('x9.5', 9.5, 0, 9.5, 6.5, INT),
+    ('y5', 0, 5, 6.5, 5, INT), ('y6.5', 6.5, 6.5, 13, 6.5, INT),
+    ('x11', 11.265, 6.5, 11.265, 10, 0.25), ('x7.7', 7.7, 6.5, 7.7, 10, INT),
 ]
 W = {}
 for n, x0, y0, x1, y1, t in walls:
@@ -231,8 +239,8 @@ def arch(wall, name, a0, a1, spring):
     m = W[wall].modifiers.new(name + '-арка', 'BOOLEAN'); m.object = c; m.solver = 'EXACT'
 
 # windows: (wall, name, a0, a1, sill, top, axis)
-WINDOWS = [('Пн', 'вікно кухні', 2.6, 5.6, 0.95, 2.35, 'x'), ('Пн', 'вікно WC', 8.3, 9.0, 1.5, 2.1, 'x'),
-           ('Пн', 'вікно котельні', 10.8, 11.8, 1.5, 2.1, 'x'), ('Зх', 'вікно вітальні', 1.5, 3.5, 0.6, 2.35, 'y'),
+WINDOWS = [('Пн', 'вікно кухні', 2.6, 5.6, 0.95, 2.35, 'x'), ('Пн', 'вікно WC', 7.95, 8.55, 1.45, 2.15, 'x'),
+           ('Пн', 'вікно котельні', 11.8, 12.6, 1.5, 2.1, 'x'), ('Зх', 'вікно вітальні', 1.5, 3.5, 0.6, 2.35, 'y'),
            ('Пд', 'двері в сад', 1.2, 5.2, 0, 2.35, 'x')]
 for w in WINDOWS: cut(*w)
 cut('Пд', 'вхідні двері', 7.5, 8.5, 0, 2.2, 'x')
@@ -242,7 +250,7 @@ cut('x6.5', 'кухня-сходи', 5.3, 6.3, 0, 2.1, 'y')
 cut('x6.5', 'кухня-комора', 8.0, 8.8, 0, 2.1, 'y')
 cut('x9.5', 'хол-гараж', 1.0, 1.9, 0, 2.1, 'y')
 cut('y6.5', 'двері WC', 8.2, 9.0, 0, 2.1, 'x')
-cut('y6', 'двері котельні', 11.0, 11.9, 0, 2.1, 'x')
+cut('y6.5', 'двері котельні', 11.8, 12.6, 0, 2.1, 'x')
 arch('y5', 'арка 1', 0.9, 2.5, 1.85)
 arch('y5', 'арка 2', 3.6, 5.6, 1.75)
 
@@ -259,8 +267,8 @@ for wall, n, a0, a1, s, t, ax in WINDOWS:
 
 # floors
 ROOMS = [('Вітальня', 0, 0, 6.5, 5, M_TERRA), ('Кухня', 0, 5, 6.5, 10, M_FLOORK), ('Хол', 6.5, 0, 9.5, 2.5, M_TERRA),
-         ('Сходи', 6.5, 2.5, 9.5, 6.5, M_TERRA), ('Комора', 6.5, 6.5, 7.7, 10, M_FLOORK), ('WC', 7.7, 6.5, 9.5, 10, M_WCTILE),
-         ('Гараж', 9.5, 0, 13, 6, M_CONC), ('Котельня', 9.5, 6, 13, 10, M_CONC)]
+         ('Сходи', 6.5, 2.5, 9.5, 6.5, M_TERRA), ('Комора', 6.5, 6.5, 7.7, 10, M_FLOORK), ('WC', 7.7, 6.5, 11.39, 10, M_WCFLOOR),
+         ('Гараж', 9.5, 0, 13, 6.5, M_CONC), ('Котельня', 11.39, 6.5, 13, 10, M_CONC)]
 for n, x0, y0, x1, y1, m in ROOMS:
     box('Підлога ' + n, x0, y0, -0.05, x1, y1, 0, m, C_FLOOR)
     cu = bpy.data.curves.new('t' + n, 'FONT'); cu.body = n; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 0.45
@@ -635,7 +643,7 @@ for z in LEV:   # one continuous L of shelves: east wall full length + north wal
     box('Полиця комори сх', px1-SD, py0, z-0.03, px1, py1, z, M_OAK, P)
     box('Полиця комори пн', px0, py1-SD, z-0.03, px1-SD, py1, z, M_OAK, P)
 for yy in (py0+0.01, 7.7, 8.85):
-    box('Стійка', px1-SD, yy, 0, px1, yy+0.025, LEV[-1], M_OAK, P)
+    box('Стійка', px1-SD-0.006, yy, 0, px1, yy+0.025, LEV[-1]+0.004, M_OAK, P)
 def jar(x, y, z, r, h, fill, lid=M_OAK, lvl=0.8):
     cyl('Банка', (x, y, z+h/2), r, h, (0, 0, 0), M_GLASS, P, 24)
     cyl('Вміст', (x, y, z+h*lvl/2+0.003), r-0.006, h*lvl, (0, 0, 0), fill, P, 20)
@@ -813,7 +821,7 @@ cam('Камера холодильник', (1.2, 5.6, 1.6), (6.3, 7.8, 1.2), 17)
 cam('Камера комора', (6.66, 8.4, 1.6), (7.4, 9.7, 1.05), 14)
 cam('Камера комора 2', (6.72, 9.35, 1.65), (7.35, 6.9, 1.0), 14)
 cam('Камера вид', (3.4, 7.2, 1.55), (3.0, 40, -6), 24)
-cam('Камера на арки', (3.6, 9.15, 1.6), (3.0, 5.0, 1.3), 18)
+cam('Камера на арки', (3.25, 9.25, 1.5), (3.25, 5.0, 1.5), 16)
 # ---------- cornices & moldings ----------
 def crown_E(xf, y0, y1):   # west-wall units, front faces +x at xf
     for (d, za, zb) in ((0.015, H-0.16, H-0.13), (0.03, H-0.13, H-0.09), (0.045, H-0.09, H-0.05), (0.06, H-0.05, H-0.005)):
@@ -852,6 +860,215 @@ for o in K.objects:
 for o in K.objects:
     if o.type == 'MESH' and not any(m.type == 'BEVEL' for m in o.modifiers) and len(o.data.vertices) == 8:
         bv = o.modifiers.new('bev', 'BEVEL'); bv.width = 0.0015; bv.segments = 2; bv.limit_method = 'ANGLE'
+
+# =================== САНВУЗОЛ (WC) x 7.76..11.14, y 6.56..9.85 ===================
+C_WC = col('Санвузол'); Q = C_WC
+xa, xb, ya, yb = 7.7+INT/2, 11.265-0.125, 6.5+INT/2, 10-EXT/2
+def to_Q(prefix):
+    for o_ in list(K.objects):
+        if o_.name.startswith(prefix): K.objects.unlink(o_); Q.objects.link(o_)
+# ---------- walk-in shower in the NW corner, behind a glass-block wall ----------
+sx0, sx1, sy0 = xa, 9.25, 7.95
+T = 0.012
+box('Зелліж зх', xa, sy0, 0, xa+T, yb, H, M_ZEL, Q)
+# north wall tiles around the window (7.95..8.55) and the niche (8.72..9.12)
+for (x0_, x1_, z0_, z1_) in ((sx0+T, sx1, 0, 0.95), (sx0+T, 7.95, 0.95, H), (8.55, 8.72, 0.95, H), (9.12, sx1, 0.95, H),
+                            (7.95, 8.55, 0.95, 1.45), (7.95, 8.55, 2.15, H), (8.72, 9.12, 1.79, H)):
+    box('Зелліж пн', x0_, yb-T, z0_, x1_, yb, z1_, M_ZEL, Q)
+box('Зелліж підвіконня', 7.95, yb-0.16, 1.43, 8.55, yb, 1.45, M_ZEL, Q)
+# built-in niche (recessed into the exterior wall): two lit shelves
+nc = box('Виріз ніші', 8.72, yb-0.02, 0.95, 9.12, yb+0.12, 1.79, None, C_CUT); nc.hide_render = True; nc.display_type = 'WIRE'
+mm = W['Пн'].modifiers.new('ніша', 'BOOLEAN'); mm.object = nc; mm.solver = 'EXACT'
+box('Ніша задня', 8.72, yb+0.105, 0.95, 9.12, yb+0.12, 1.79, M_ZEL, Q)
+box('Ніша бік л', 8.72, yb, 0.95, 8.73, yb+0.12, 1.79, M_ZEL, Q); box('Ніша бік п', 9.11, yb, 0.95, 9.12, yb+0.12, 1.79, M_ZEL, Q)
+for z_ in (0.95, 1.36, 1.775):
+    box('Ніша полиця', 8.72, yb, z_, 9.12, yb+0.12, z_+0.015, M_STONE, Q)
+for z_ in (1.34, 1.76):
+    box('Ніша LED', 8.74, yb+0.01, z_-0.006, 9.10, yb+0.03, z_, M_LED, Q)
+    nl = bpy.data.lights.new('Ніша світло', 'AREA'); nl.shape = 'RECTANGLE'; nl.size = 0.34; nl.size_y = 0.05; nl.energy = 4; nl.color = (1, 0.78, 0.5)
+    no = bpy.data.objects.new('Ніша світло', nl); no.location = (8.92, yb+0.04, z_-0.01); Q.objects.link(no)
+for zi, z_ in enumerate((0.965, 1.375)):
+    for k, x in enumerate((8.8, 8.9)):
+        cyl('Пляшка WC', (x, yb+0.06, z_+0.1), 0.028, 0.19, (0, 0, 0), M_BOTTLE if (k+zi) % 2 else M_OIL, Q, 16)
+        cyl('Помпа', (x, yb+0.06, z_+0.21), 0.007, 0.035, (0, 0, 0), M_BLACKGL, Q, 8)
+# shower floor (stone, slight fall), drain, brass rain shower set
+box('Піддон', sx0+T, sy0, 0, sx1, yb-T, 0.02, M_STONE, Q, 0.003)
+box('Трап', sx0+0.1, sy0+0.06, 0.02, sx1-0.1, sy0+0.1, 0.022, M_STEEL, Q)
+cyl('Душ стійка', (8.4, yb-0.05, 1.25), 0.012, 1.9, (0, 0, 0), M_BRASS, Q, 12)
+cyl('Душ кронштейн', (8.4, yb-0.2, 2.2), 0.011, 0.3, (math.pi/2, 0, 0), M_BRASS, Q, 12)
+cyl('Лійка', (8.4, yb-0.35, 2.17), 0.13, 0.015, (0, 0, 0), M_BRASS, Q, 48)
+cyl('Змішувач душ', (8.4, yb-0.05, 1.05), 0.05, 0.05, (math.pi/2, 0, 0), M_BRASS, Q, 32)
+cyl('Ручний душ', (8.25, yb-0.06, 1.5), 0.02, 0.24, (0, 0, 0), M_BRASS, Q, 16)
+cyl('Шланг', (8.3, yb-0.05, 1.15), 0.006, 0.6, (0, 0, 0), M_BRASS, Q, 8)
+def downlight(name, x, y, energy):
+    cyl(name+' кільце', (x, y, H-0.004), 0.05, 0.008, (0, 0, 0), M_BRASS, Q, 32)
+    cyl(name+' диск', (x, y, H-0.009), 0.035, 0.004, (0, 0, 0), M_EMIT, Q, 32)
+    l_ = bpy.data.lights.new(name, 'SPOT'); l_.energy = energy; l_.spot_size = math.radians(70); l_.spot_blend = 0.6; l_.color = (1, 0.8, 0.55); l_.shadow_soft_size = 0.03
+    o_ = bpy.data.objects.new(name, l_); o_.location = (x, y, H-0.02); Q.objects.link(o_)
+downlight('Душ світло', 8.5, 9.0, 60)
+
+# trailing plant on the window sill
+plant_x, plant_y = 8.25, yb-0.1
+cyl('Горщик вікно', (plant_x, plant_y, 1.52), 0.07, 0.13, (0, 0, 0), M_POT, Q)
+import random as _rq; _rq.seed(4)
+lm2 = bpy.data.meshes.new('листок2'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0); bm.to_mesh(lm2); bm.free(); lm2.materials.append(M_LEAF)
+for k in range(5):
+    L = _rq.uniform(0.4, 0.9); dx = _rq.uniform(-0.25, 0.2)
+    for j in range(14):
+        t = j/13
+        o_ = bpy.data.objects.new('Плющ', lm2); Q.objects.link(o_)
+        o_.location = (plant_x+dx*t+_rq.uniform(-0.02, 0.02), plant_y-0.03-0.05*t, 1.6-L*t + 0.05*math.sin(t*6+k))
+        o_.scale = (0.035, 0.012, 0.03); o_.rotation_euler = (_rq.uniform(0, 1), _rq.uniform(0, 6.3), _rq.uniform(0, 6.3))
+# ---------- glass-block partition (x = 9.25, from the back wall towards the room) ----------
+def gblock_mat(name, rgb):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Transmission Weight'].default_value = 0.92
+    b.inputs['Roughness'].default_value = 0.08; b.inputs['IOR'].default_value = 1.45
+    tc = nt.nodes.new('ShaderNodeTexCoord'); w = nt.nodes.new('ShaderNodeTexWave'); w.wave_type = 'RINGS'; w.inputs['Scale'].default_value = 6; w.inputs['Distortion'].default_value = 2
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (12, 12, 12)
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], w.inputs['Vector'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6
+    nt.links.new(w.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+GB = [gblock_mat('Склоблок прозорий', (0.93, 0.95, 0.93)), gblock_mat('Склоблок бурштин', (0.92, 0.6, 0.25)),
+      gblock_mat('Склоблок зелений', (0.45, 0.7, 0.4)), gblock_mat('Склоблок коричневий', (0.6, 0.3, 0.16))]
+PAT = [0, 1, 0, 3, 0, 2, 1, 0, 3, 0, 0, 2, 1, 3, 0]
+BS, BT = 0.19, 0.08
+gx = sx1 + BT/2
+ny, nz = 8, 15
+BZ = (H-0.01)/nz
+for i in range(ny):
+    for j in range(nz):
+        y_ = yb - (i+1)*BS - 0.005; z_ = 0.005 + j*BZ
+        box('Склоблок', gx-BT/2, y_+0.004, z_+0.004, gx+BT/2, y_+BS-0.004, z_+BZ-0.004, GB[PAT[(i*5+j*3) % len(PAT)]], Q, 0.006)
+gy0 = yb - ny*BS - 0.005
+box('Склоблоки торець', gx-BT/2-0.005, gy0-0.01, 0, gx+BT/2+0.005, gy0+0.004, H, M_BRASS, Q)
+# ---------- vanity wall: warm terracotta vertical tiles, fluted oak floating vanity ----------
+vx0, vx1 = sx1+BT+0.02, xb-0.02
+M_TADELAKT = noisy(mat('Таделакт теплий', (0.82, 0.72, 0.60), 0.3), 2.5, 0.05, ((0.76, 0.65, 0.52), (0.88, 0.79, 0.67)))
+box('Таделакт за тумбою', vx0, yb-T, 0, vx1+0.02, yb, H, M_TADELAKT, Q)
+vy = yb - 0.52; vz0, vz1 = 0.42, 0.84
+box('Тумба корпус', vx0+0.1, vy, vz0, vx1-0.1, yb-T, vz1-0.04, M_OAK, Q, 0.005)
+nfl = int((vx1-0.1-(vx0+0.1))/0.032)
+for k in range(nfl):
+    cyl('Ламель тумби', (vx0+0.1+0.016+k*0.032, vy, (vz0+vz1-0.04)/2), 0.016, vz1-0.04-vz0, (0, 0, 0), M_OAK, Q, 12)
+box('Тумба стільниця', vx0+0.08, vy-0.02, vz1-0.04, vx1-0.08, yb-T, vz1, M_STONE, Q, 0.006)
+for dx in (-0.12, 0.12):
+    box('Ручка тумби', (vx0+vx1)/2+dx-0.006, vy-0.04, vz1-0.2, (vx0+vx1)/2+dx+0.006, vy-0.025, vz1-0.08, M_BRASS, Q)
+scx, scy = (vx0+vx1)/2, yb-0.26
+revolve('Раковина', [(0.0, 0.0), (0.1, 0.0), (0.18, 0.025), (0.22, 0.08), (0.225, 0.13), (0.215, 0.13), (0.17, 0.045), (0.03, 0.03), (0.0, 0.03)], M_MICRO, 0).location = (scx, scy, vz1)
+to_Q('Раковина')
+cyl('Злив WC', (scx, scy, vz1+0.031), 0.025, 0.003, (0, 0, 0), M_BRASS, Q)
+cyl('Змішувач стійка', (scx+0.27, scy+0.05, vz1+0.17), 0.014, 0.34, (0, 0, 0), M_BRASS, Q, 16)
+cv2 = bpy.data.curves.new('гусак2', 'CURVE'); cv2.dimensions = '3D'; cv2.bevel_depth = 0.012; cv2.bevel_resolution = 4
+sp2 = cv2.splines.new('BEZIER'); sp2.bezier_points.add(1)
+for p, (co, hl, hr) in zip(sp2.bezier_points, (((scx+0.27, scy+0.05, vz1+0.33), (scx+0.27, scy+0.05, vz1+0.2), (scx+0.27, scy+0.05, vz1+0.42)),
+                                              ((scx+0.12, scy+0.05, vz1+0.3), (scx+0.16, scy+0.05, vz1+0.44), (scx+0.12, scy+0.05, vz1+0.25)))):
+    p.co, p.handle_left, p.handle_right = co, hl, hr
+og = bpy.data.objects.new('Змішувач гусак', cv2); Q.objects.link(og); cv2.materials.append(M_BRASS)
+cyl('Дозатор WC', (vx1-0.25, yb-0.12, vz1+0.08), 0.035, 0.16, (0, 0, 0), M_MICRO, Q, 32)
+cyl('Помпа WC', (vx1-0.25, yb-0.12, vz1+0.18), 0.008, 0.04, (0, 0, 0), M_BRASS, Q)
+cyl('Тарілочка', (vx1-0.25, yb-0.12, vz1+0.005), 0.08, 0.01, (0, 0, 0), M_OLIVEWOOD, Q, 32)
+cyl('Ваза', (vx0+0.3, yb-0.13, vz1+0.12), 0.07, 0.24, (0, 0, 0), M_MICRO, Q, 32)
+for k in range(9):
+    me = bpy.data.meshes.new('л'); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.03); bm.to_mesh(me); bm.free()
+    o_ = bpy.data.objects.new('Евкаліпт', me); Q.objects.link(o_); me.materials.append(M_OLIVELEAF)
+    a_ = k*0.7; o_.location = (vx0+0.3+0.12*math.cos(a_)*(0.4+0.6*(k % 3)/2), yb-0.13+0.06*math.sin(a_), vz1+0.32+0.04*(k % 4)); o_.scale = (1.4, 0.5, 0.9)
+# towel draped on the counter
+box('Рушник тумба', vx1-0.55, vy-0.05, vz1-0.25, vx1-0.3, vy+0.25, vz1+0.012, M_TOWEL, Q, 0.02)
+for z_ in (vz1-0.22, vz1-0.19):
+    box('Бахрома', vx1-0.55, vy-0.06, z_-0.004, vx1-0.3, vy-0.05, z_, M_TOWEL, Q)
+# basket under the floating vanity
+cyl('Кошик під тумбою', (vx0+0.35, yb-0.3, 0.14), 0.16, 0.28, (0, 0, 0), M_WICKER, Q, 32)
+# stadium mirror in a brass frame + two fluted-glass sconces
+def stadium(name, w, h, x, y, z0, mat_):
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); r = w/2
+    top = [(r*math.cos(a), h-r+r*math.sin(a)) for a in [i*math.pi/20 for i in range(21)]]
+    bot = [(-r*math.cos(a), r-r*math.sin(a)) for a in [i*math.pi/20 for i in range(21)]]
+    vs = [bm.verts.new((p[0], 0, p[1])) for p in top+bot]; bm.faces.new(vs); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); o.location = (x, y, z0); Q.objects.link(o); me.materials.append(mat_); return o
+mzx = scx; mz0 = vz1+0.35; mwid, mh = 0.62, 1.0
+stadium('Рама дзеркала', mwid+0.05, mh+0.05, mzx, yb-0.03, mz0-0.025, M_BRASS)
+stadium('Дзеркало', mwid, mh, mzx, yb-0.045, mz0, M_MIRROR)
+M_FLUTE = bpy.data.materials.new('Рифлене скло'); M_FLUTE.use_nodes = True
+_fb = M_FLUTE.node_tree.nodes['Principled BSDF']; _fb.inputs['Emission Color'].default_value = (1, 0.8, 0.55, 1); _fb.inputs['Emission Strength'].default_value = 6; _fb.inputs['Base Color'].default_value = (1, 0.92, 0.8, 1)
+for dx in (-0.52, 0.52):
+    x_ = mzx+dx
+    box('Бра пластина', x_-0.04, yb-0.02, 1.68, x_+0.04, yb-T, 1.8, M_BRASS, Q, 0.003)
+    cyl('Бра кронштейн', (x_, yb-0.07, 1.74), 0.007, 0.1, (math.pi/2, 0, 0), M_BRASS, Q, 8)
+    cyl('Бра плафон', (x_, yb-0.12, 1.82), 0.045, 0.2, (0, 0, 0), M_FLUTE, Q, 20).modifiers.new('ребра', 'WIREFRAME').thickness = 0.003
+    cyl('Бра плафон світло', (x_, yb-0.12, 1.82), 0.04, 0.19, (0, 0, 0), M_FLUTE, Q, 20)
+    cyl('Бра кільце', (x_, yb-0.12, 1.72), 0.05, 0.015, (0, 0, 0), M_BRASS, Q, 24)
+    pl2 = bpy.data.lights.new('Бра', 'POINT'); pl2.energy = 30; pl2.color = (1, 0.72, 0.42); pl2.shadow_soft_size = 0.04
+    po2 = bpy.data.objects.new('Бра', pl2); po2.location = (x_, yb-0.18, 1.82); Q.objects.link(po2)
+# ---------- wall-hung WC on the east wall, cistern hidden INSIDE the thick wall ----------
+wy = 7.75
+me = bpy.data.meshes.new('унітаз'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1.0); bm.to_mesh(me); bm.free()
+for p in me.polygons: p.use_smooth = True
+ub = bpy.data.objects.new('Унітаз', me); ub.location = (xb-0.27, wy, 0.33); ub.scale = (0.27, 0.18, 0.11); Q.objects.link(ub); me.materials.append(M_CERAMIC)
+box('Унітаз корпус', xb-0.3, wy-0.16, 0.22, xb, wy+0.16, 0.38, M_CERAMIC, Q, 0.05)
+box('Сидіння', xb-0.53, wy-0.18, 0.40, xb, wy+0.18, 0.43, M_CERAMIC, Q, 0.03)
+box('Кнопка змиву', xb-0.006, wy-0.12, 1.0, xb+0.001, wy+0.12, 1.14, M_BRASS, Q, 0.004)
+cyl('Тримач паперу', (xb-0.05, wy-0.42, 0.7), 0.006, 0.12, (math.pi/2, 0, 0), M_BRASS, Q, 8)
+cyl('Рулон', (xb-0.1, wy-0.42, 0.66), 0.055, 0.1, (math.pi/2, 0, 0), M_TOWEL, Q, 24)
+# ---------- details: towel hook, rug, olive tree, beams, light ----------
+cyl('Гачок', (xb-0.03, 6.75, 1.6), 0.01, 0.06, (0, math.pi/2, 0), M_BRASS, Q, 10)
+box('Рушник смугастий', xb-0.05, 6.64, 1.0, xb-0.02, 6.86, 1.6, M_TOWEL, Q, 0.01)
+for z_ in (1.1, 1.13):
+    box('Смужка', xb-0.055, 6.64, z_, xb-0.018, 6.86, z_+0.015, M_RUGB, Q)
+box('Килимок', vx0+0.15, yb-1.35, 0, vx1-0.15, yb-0.62, 0.012, M_RUG, Q, 0.003)
+olive_tree('Олива WC', 7.98, 6.85)
+for o_ in list(K.objects):
+    if o_.name.startswith('Олива WC'):
+        K.objects.unlink(o_); Q.objects.link(o_)
+        f_ = 0.8; o_.location = (7.98 + (o_.location.x-7.98)*f_, 6.85 + (o_.location.y-6.85)*f_, o_.location.z*f_)
+        o_.scale = (o_.scale.x*f_, o_.scale.y*f_, o_.scale.z*f_)
+downlight('WC світло', 9.4, 7.3, 50)
+downlight('WC світло 2', 10.3, 8.4, 40)
+for o_ in Q.objects:
+    if o_.type == 'MESH' and len(o_.data.vertices) == 8 and not any(m.type == 'BEVEL' for m in o_.modifiers):
+        bv = o_.modifiers.new('bev', 'BEVEL'); bv.width = 0.0015; bv.segments = 2; bv.limit_method = 'ANGLE'
+M_WAX = mat('Віск', (0.93, 0.88, 0.78), 0.5)
+_wx = M_WAX.node_tree.nodes['Principled BSDF']; _wx.inputs['Subsurface Weight'].default_value = 0.4; _wx.inputs['Subsurface Radius'].default_value = (0.01, 0.006, 0.003)
+M_FLAME = bpy.data.materials.new('Полум\'я'); M_FLAME.use_nodes = True
+_fl = M_FLAME.node_tree.nodes['Principled BSDF']; _fl.inputs['Emission Color'].default_value = (1, 0.6, 0.2, 1); _fl.inputs['Emission Strength'].default_value = 40
+def candle(x, y, z, r=0.035, h=0.1, glass=False):
+    cyl('Свічка', (x, y, z+h/2), r, h, (0, 0, 0), M_WAX, Q, 24)
+    me = bpy.data.meshes.new('fl'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=0.006); bm.to_mesh(me); bm.free()
+    f = bpy.data.objects.new('Полум\'я', me); f.location = (x, y, z+h+0.012); f.scale = (1, 1, 2.2); Q.objects.link(f); me.materials.append(M_FLAME)
+    lp = bpy.data.lights.new('Свічка', 'POINT'); lp.energy = 1.6; lp.color = (1, 0.55, 0.22); lp.shadow_soft_size = 0.01
+    lo = bpy.data.objects.new('Свічка світло', lp); lo.location = (x, y, z+h+0.03); Q.objects.link(lo)
+    if glass: cyl('Склянка', (x, y, z+0.06), r+0.015, 0.12, (0, 0, 0), M_GLASS, Q, 24)
+candle(vx0+0.45, yb-0.12, vz1, 0.04, 0.09, True)
+candle(vx1-0.12, yb-0.3, vz1, 0.03, 0.14)
+candle(8.92, yb+0.06, 1.375+0.015, 0.025, 0.07)
+# wooden log stool by the shower with a candle and a small plant
+cyl('Табурет', (9.75, 8.0, 0.22), 0.17, 0.44, (0, 0, 0), M_OLIVEWOOD, Q, 40)
+cyl('Табурет верх', (9.75, 8.0, 0.445), 0.175, 0.01, (0, 0, 0), M_OAK, Q, 40)
+candle(9.68, 7.95, 0.45, 0.04, 0.1, True)
+cyl('Горщик табурет', (9.83, 8.07, 0.51), 0.05, 0.12, (0, 0, 0), M_POT, Q)
+for k in range(6):
+    me = bpy.data.meshes.new('л'); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.025); bm.to_mesh(me); bm.free()
+    o_ = bpy.data.objects.new('Рослина табурет', me); Q.objects.link(o_); me.materials.append(M_LEAF)
+    o_.location = (9.83+0.04*math.cos(k*1.1), 8.07+0.04*math.sin(k*1.1), 0.6+0.03*(k % 3)); o_.scale = (1.3, 0.6, 1.0)
+# hanging planter with trailing pothos in the corner by the glass wall
+hx, hy, hz = vx0+0.22, yb-0.25, 2.2
+cyl('Підвіс горщик', (hx, hy, hz), 0.1, 0.14, (0, 0, 0), M_POT, Q, 32)
+for k in range(3):
+    a_ = k*2*math.pi/3
+    st = cyl('Підвіс шнур', (hx+0.05*math.cos(a_), hy+0.05*math.sin(a_), (hz+H)/2), 0.003, H-hz, (0, 0, 0), M_LINEN, Q, 6)
+    st.rotation_euler = (0.06*math.sin(a_), -0.06*math.cos(a_), 0)
+_rq.seed(9)
+for k in range(7):
+    L = _rq.uniform(0.4, 1.1); ang = k*0.9
+    for j in range(15):
+        t = j/14
+        o_ = bpy.data.objects.new('Плющ', lm2); Q.objects.link(o_)
+        o_.location = (hx+(0.09+0.04*t)*math.cos(ang), hy+(0.09+0.04*t)*math.sin(ang), hz+0.05-L*t+0.02*math.sin(t*7+k))
+        o_.scale = (0.03, 0.012, 0.03); o_.rotation_euler = (_rq.uniform(0, 1), _rq.uniform(-0.5, 0.5), ang+_rq.uniform(-0.6, 0.6))
+cam('Камера WC', (8.6, 6.75, 1.55), (9.5, 9.85, 1.25), 15)
+cam('Камера WC тумба', (10.9, 6.9, 1.55), (8.9, 9.6, 1.25), 16)
+
 CAM_P = cam('Камера план', (6.5, 5.0, 30), (6.5, 5.0, 0), ortho=14.5)
 
 # ---------- render settings ----------
